@@ -5,7 +5,7 @@ export const SITE = {
   name: "Swayam",
   authorName: "Swayam Prajapat",
   email: "swayamprajapat21@gmail.com",
-  twitterHandle: "@SPrajapat16530",
+  twitterHandle: "@swayam_dev",
   /** Positioning — keep the primary keyword ("freelance website & app developer in Indore") intact. */
   role: "Freelance Website & App Developer",
   tagline: "Freelance website & mobile app developer in Indore, helping businesses go online.",
