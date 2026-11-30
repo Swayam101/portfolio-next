@@ -1,0 +1,11 @@
+# Saved with active: false — visible in the admin only, 404 on the site.
+BLOG_TITLE: "Unpublished Draft: Notes on Caching"
+KICKER: "Draft"
+SUBTITLE: "This post is hidden. Toggle it on in the admin to publish."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "Work in progress"
+      CONTENT: |
+        Hidden posts are perfect for drafts you want to keep on the server.
+      COMPONENTS: []

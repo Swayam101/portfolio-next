@@ -1,14 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { trackMixpanel } from "@/lib/mixpanel";
+import { trackContactError, trackEmailClick, trackFormLead } from "@/features/analytics/track";
+import { registerContactAgentTool } from "@/features/contact/agentTool";
+import { CONTACT_LIMITS } from "@/features/contact/message";
+import { SITE } from "@/config/site";
+import { gsap } from "@/lib/gsap";
+import { SectionTitle } from "@/components/ui/SectionTitle";
+import { usePopIn } from "@/hooks/usePopIn";
 
-export default function ContactFormSection() {
+const TRUST = [
+  { icon: "🛡️", label: "Spam-free" },
+  { icon: "⚡", label: "Reply within 24h" },
+  { icon: "🔒", label: "Secure & private" },
+];
+
+export function ContactFormSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  usePopIn(introRef);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [errorText, setErrorText] = useState<string | null>(null);
+  /** Honeypot — hidden from people; bots that fill it are silently dropped by the API. */
+  const [website, setWebsite] = useState("");
 
   useEffect(() => {
     const form = formRef.current;
@@ -31,292 +47,196 @@ export default function ContactFormSection() {
       }
     );
 
-    // WebMCP Tool Registration (Imperative API - Chrome OT & ChatGPT Desktop)
-    // Security requirements:
-    // 1. Top-level window execution only (never in cross-origin iframes)
-    // 2. consequentialHint: true (sends communication externally)
-    // 3. untrustedContentHint: true (processes user-provided page text)
-    // 4. Binds to identical endpoint (/api/contact) used by human UI
-    if (typeof window !== "undefined" && window.self === window.top) {
-      const win = window as unknown as { modelContext?: { registerTool?: (tool: unknown) => void } };
-      const doc = document as unknown as { modelContext?: { registerTool?: (tool: unknown) => void } };
-      const nav = navigator as unknown as { modelContext?: { registerTool?: (tool: unknown) => void } };
-      const mc = doc.modelContext ?? nav.modelContext ?? win.modelContext;
-
-      if (mc?.registerTool) {
-        try {
-          mc.registerTool({
-            name: "send_contact_message",
-            description: "Send a direct message or project inquiry to Swayam Prajapat. Messages are forwarded straight to his inbox.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                name: {
-                  type: "string",
-                  description: "Full name of the sender",
-                },
-                email: {
-                  type: "string",
-                  description: "Sender's email address for follow-up reply",
-                },
-                message: {
-                  type: "string",
-                  description: "The project inquiry or message content",
-                },
-              },
-              required: ["name", "email", "message"],
-            },
-            annotations: {
-              consequentialHint: true,
-              untrustedContentHint: true,
-            },
-            async execute({ name, email, message }: { name: string; email: string; message: string }) {
-              const res = await fetch("/api/contact", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-Agent-Invoked": "true",
-                },
-                body: JSON.stringify({ name, email, message, agentInvoked: true }),
-              });
-              const data = await res.json();
-              if (!res.ok) {
-                return {
-                  content: [
-                    {
-                      type: "text",
-                      text: `Error: ${data.error || "Failed to send message"}`,
-                    },
-                  ],
-                };
-              }
-              return {
-                content: [
-                  {
-                    type: "text",
-                    text: "Message successfully transmitted to Swayam's inbox. Expect a reply within 24 hours.",
-                  },
-                ],
-              };
-            },
-          });
-        } catch (e) {
-          console.debug("WebMCP registration note:", e);
-        }
-      }
-    }
+    registerContactAgentTool();
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
+    setErrorText(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website }),
       });
       if (res.ok) {
         setStatus("success");
         setFormData({ name: "", email: "", message: "" });
-        
-        // Track lead generation - GA4
-        if (typeof window !== 'undefined' && window.gtag) {
-          window.gtag('event', 'generate_lead', {
-            form_id: 'contact_form',
-            form_name: 'Portfolio Contact',
-          });
-        }
-
-        // Track lead generation - Mixpanel
-        trackMixpanel('Generate Lead', {
-          source: 'form',
-          form_id: 'contact_form',
-          form_name: 'Portfolio Contact',
-        });
+        trackFormLead("contact_form");
       } else {
+        const data = await res.json().catch(() => ({}));
+        const reason = typeof data.error === "string" ? data.error : undefined;
+        trackContactError(res.status, reason);
+        setErrorText(reason ?? null);
         setStatus("error");
       }
     } catch {
+      trackContactError("network");
       setStatus("error");
     }
   }
 
+  const disabled = status === "sending";
+  const update = (key: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((p) => ({ ...p, [key]: e.target.value }));
+    // Editing after a send/failure starts a fresh message: reset the button and banners.
+    if (status === "success" || status === "error") setStatus("idle");
+  };
+
   return (
-    <section
-      id="contact-form"
-      ref={sectionRef}
-      className="relative w-full bg-[var(--frozen-water)] py-16 sm:py-20 px-6"
-    >
-      <div className="max-w-2xl mx-auto">
-        {/* Personal Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-sm font-mono text-[var(--fresh-sky)] tracking-wider">
-              INBOX OPEN
-            </span>
+    <section id="contact-form" ref={sectionRef} className="relative w-full bg-[var(--frozen-water)] py-20 sm:py-28 px-6 overflow-hidden">
+      <span aria-hidden className="absolute top-16 right-[12%] text-[var(--pacific-blue)] text-2xl select-none">✦</span>
+      <span aria-hidden className="absolute bottom-20 left-[8%] text-[var(--pacific-blue)] text-xl select-none">✦</span>
+
+      <div className="max-w-6xl mx-auto grid gap-14 lg:gap-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center">
+        {/* Intro */}
+        <div className="flex flex-col gap-7">
+          <SectionTitle eyebrow="03 · Inbox open" lead="Drop me" highlight="a line" />
+          <div ref={introRef} className="flex flex-col gap-7">
+            <p data-pop className="m-0 sn-pro text-lg leading-relaxed text-[rgba(var(--yale-blue-rgb),0.8)] max-w-md">
+              Need a website, an app or more customers from Google? Tell me what you&apos;re building — it lands straight
+              in my inbox and I reply within 24 hours. Based in Indore, working across India.
+            </p>
+            <ul className="flex flex-wrap gap-3 m-0 p-0 list-none">
+              {TRUST.map(({ icon, label }, i) => (
+                <li key={label} data-pop>
+                  <span
+                    className="sticker inline-flex items-center gap-2 px-3.5 py-1.5 sn-pro font-semibold text-[var(--yale-blue)] bg-white"
+                    style={{ ["--tilt" as string]: `${[-2, 1.5, -1][i]}deg`, boxShadow: "3px 3px 0 var(--yale-blue)" }}
+                  >
+                    <span aria-hidden>{icon}</span>
+                    {label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div data-pop>
+              <p className="m-0 mb-2 font-['Bebas_Neue'] tracking-[0.2em] text-[var(--fresh-sky)]">Prefer email?</p>
+              <a
+                href={`mailto:${SITE.email}`}
+                onClick={() => trackEmailClick("contact_section", "mailto")}
+                className="inline-block max-w-full break-all text-base sm:text-2xl font-bold text-[var(--yale-blue)] underline decoration-[var(--pacific-blue)] decoration-4 underline-offset-[6px] hover:text-[var(--fresh-sky)]"
+              >
+                {SITE.email}
+              </a>
+            </div>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--yale-blue)] mb-3">
-            Drop me a line
-          </h2>
-          <p className="text-base sm:text-lg text-[var(--yale-blue)]/70 sn-pro max-w-md mx-auto">
-            Messages go straight to my inbox. I typically reply within 24 hours.
-          </p>
         </div>
 
-        {/* Form */}
+        {/* Message window */}
+        <div ref={formRef} style={{ opacity: 0 }}>
         <form
-          ref={formRef}
           onSubmit={handleSubmit}
-          className="space-y-5"
-          style={{ opacity: 0 }}
+          className="sticker bg-[var(--pale-sky)] overflow-hidden"
+          style={{ ["--tilt" as string]: "1deg", boxShadow: "8px 8px 0 var(--yale-blue)" }}
           {...{
             toolname: "send_contact_message",
-            tooldescription: "Send a direct message or project inquiry to Swayam Prajapat",
+            tooldescription: `Send a direct message or project inquiry to ${SITE.authorName}`,
           }}
         >
-          {/* Name Input */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-[var(--yale-blue)] mb-2 sn-pro">
-              Your name
+          {/* Title bar */}
+          <div className="flex items-center gap-2 px-5 py-3 bg-[var(--yale-blue)] border-b-[2.5px] border-[var(--yale-blue)]">
+            <span className="w-3 h-3 rounded-full bg-[var(--danger)]" />
+            <span className="w-3 h-3 rounded-full bg-[var(--gold)]" />
+            <span className="w-3 h-3 rounded-full bg-emerald-400" />
+            <span className="ml-3 font-mono text-sm text-[var(--pale-sky)]">
+              new_message.txt<span className="anim-blink">▍</span>
+            </span>
+          </div>
+
+          <div className="p-5 sm:p-8 flex flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="flex flex-col gap-2">
+                <span className="font-bold text-lg text-[var(--yale-blue)]">Your name</span>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  placeholder="Ada Lovelace"
+                  value={formData.name}
+                  onChange={update("name")}
+                  required
+                  maxLength={CONTACT_LIMITS.name}
+                  autoComplete="name"
+                  disabled={disabled}
+                  {...{ toolparamdescription: "Sender's full name" }}
+                  className="field"
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="font-bold text-lg text-[var(--yale-blue)]">Your email</span>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  placeholder="ada@startup.com"
+                  value={formData.email}
+                  onChange={update("email")}
+                  required
+                  maxLength={CONTACT_LIMITS.email}
+                  autoComplete="email"
+                  disabled={disabled}
+                  {...{ toolparamdescription: "Sender's email address for follow-up reply" }}
+                  className="field"
+                />
+              </label>
+            </div>
+            <label className="flex flex-col gap-2">
+              <span className="font-bold text-lg text-[var(--yale-blue)]">What are we building?</span>
+              <textarea
+                id="message"
+                name="message"
+                placeholder="The idea, the deadline, the dream…"
+                value={formData.message}
+                onChange={update("message")}
+                required
+                maxLength={CONTACT_LIMITS.message}
+                rows={5}
+                disabled={disabled}
+                {...{ toolparamdescription: "Detailed project inquiry or message" }}
+                className="field resize-none"
+              />
+              <span
+                className="self-end sn-pro text-xs"
+                style={{ color: formData.message.length > CONTACT_LIMITS.message * 0.9 ? "var(--danger)" : "rgba(var(--yale-blue-rgb),0.5)" }}
+              >
+                {formData.message.length} / {CONTACT_LIMITS.message}
+              </span>
             </label>
+
+            {/* Honeypot field: off-screen, not focusable, ignored by screen readers */}
             <input
-              id="name"
               type="text"
-              name="name"
-              placeholder="John Doe"
-              value={formData.name}
-              onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-              required
-              disabled={status === "sending"}
-              {...{ toolparamdescription: "Sender's full name" }}
-              className="w-full px-4 py-3.5 rounded-lg bg-white border-2 border-[var(--pacific-blue)]/20 
-                text-[var(--yale-blue)] placeholder:text-[var(--fresh-sky)]/50 
-                focus:border-[var(--pacific-blue)] focus:ring-2 focus:ring-[var(--pacific-blue)]/20 
-                focus:outline-none sn-pro transition-all disabled:opacity-60"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden
+              className="absolute -left-[9999px] w-px h-px opacity-0"
             />
-          </div>
 
-          {/* Email Input */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[var(--yale-blue)] mb-2 sn-pro">
-              Your email
-            </label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              placeholder="john@example.com"
-              value={formData.email}
-              onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
-              required
-              disabled={status === "sending"}
-              {...{ toolparamdescription: "Sender's email address for follow-up reply" }}
-              className="w-full px-4 py-3.5 rounded-lg bg-white border-2 border-[var(--pacific-blue)]/20 
-                text-[var(--yale-blue)] placeholder:text-[var(--fresh-sky)]/50 
-                focus:border-[var(--pacific-blue)] focus:ring-2 focus:ring-[var(--pacific-blue)]/20 
-                focus:outline-none sn-pro transition-all disabled:opacity-60"
-            />
-          </div>
-
-          {/* Message Input */}
-          <div>
-            <label htmlFor="message" className="block text-sm font-medium text-[var(--yale-blue)] mb-2 sn-pro">
-              What&apos;s on your mind?
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              placeholder="Tell me about your project..."
-              value={formData.message}
-              onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
-              required
-              rows={5}
-              disabled={status === "sending"}
-              {...{ toolparamdescription: "Detailed project inquiry or message" }}
-              className="w-full px-4 py-3.5 rounded-lg bg-white border-2 border-[var(--pacific-blue)]/20 
-                text-[var(--yale-blue)] placeholder:text-[var(--fresh-sky)]/50 
-                focus:border-[var(--pacific-blue)] focus:ring-2 focus:ring-[var(--pacific-blue)]/20 
-                focus:outline-none resize-none sn-pro transition-all disabled:opacity-60"
-            />
-          </div>
-
-          {/* Submit Button */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="w-full sm:w-auto text-lg font-bold tracking-wide rounded-lg px-8 py-4
-                bg-[var(--yale-blue)] text-[var(--pale-sky)]
-                border-b-[4px] border-r-[3px] border-[var(--pacific-blue)]
-                shadow-[2px_2px_0_var(--pacific-blue)]
-                active:border-b-[2px] active:border-r-[2px]
-                active:shadow-[1px_1px_0_var(--pacific-blue)]
-                active:translate-x-[2px] active:translate-y-[2px]
-                transition-all duration-75 cursor-pointer select-none
-                hover:brightness-110 hover:scale-105
-                disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
-              {status === "sending" ? "Sending..." : status === "success" ? "Sent! ✓" : "Send Message →"}
+            <button type="submit" disabled={disabled} className="chunky-btn chunky-btn--dark w-full text-xl py-4 mt-1">
+              {status === "sending" ? "Beaming it over…" : status === "success" ? "Sent! ✓" : "Send it 🚀"}
             </button>
 
-            {/* Alternative contact */}
-            <a 
-              href="mailto:swayamprajapat21@gmail.com"
-              className="text-sm text-[var(--fresh-sky)] hover:text-[var(--pacific-blue)] 
-                underline underline-offset-2 transition-colors sn-pro"
-            >
-              or email directly
-            </a>
-          </div>
-
-          {/* Success Message */}
-          {status === "success" && (
-            <div className="p-4 rounded-lg bg-emerald-50 border-2 border-emerald-200 text-center">
-              <p className="text-emerald-700 font-medium sn-pro">
-                ✓ Message received! I&apos;ll get back to you soon.
+            {status === "success" && (
+              <p role="status" className="m-0 p-4 rounded-xl border-[2.5px] border-emerald-600 bg-emerald-50 text-emerald-800 sn-pro font-medium text-center">
+                ✓ Message received! I&apos;ll get back to you within 24 hours.
               </p>
-            </div>
-          )}
-
-          {/* Error Message */}
-          {status === "error" && (
-            <div className="p-4 rounded-lg bg-red-50 border-2 border-red-200 text-center">
-              <p className="text-red-700 sn-pro">
-                Something went wrong. Try{" "}
-                <a href="mailto:swayamprajapat21@gmail.com" className="underline font-medium">
+            )}
+            {status === "error" && (
+              <p role="alert" className="m-0 p-4 rounded-xl border-[2.5px] border-[var(--danger)] bg-red-50 text-red-800 sn-pro text-center">
+                {errorText ?? "Something glitched."} Try{" "}
+                <a href={`mailto:${SITE.email}`} onClick={() => trackEmailClick("contact_error", "mailto")} className="underline font-semibold">
                   emailing me directly
                 </a>
                 .
               </p>
-            </div>
-          )}
-        </form>
-
-        {/* Trust indicators */}
-        <div className="mt-10 pt-8 border-t border-[var(--pacific-blue)]/20">
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--yale-blue)]/60">
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <span className="sn-pro">Spam-free</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-              </svg>
-              <span className="sn-pro">Reply within 24h</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-              </svg>
-              <span className="sn-pro">Secure & private</span>
-            </div>
+            )}
           </div>
+        </form>
         </div>
       </div>
     </section>

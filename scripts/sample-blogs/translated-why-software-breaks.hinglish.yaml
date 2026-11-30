@@ -1,0 +1,25 @@
+BLOG_TITLE: "Software Kyun Tootta Hai (Aur Ye Normal Kyun Hai)"
+KICKER: "The People Behind · Engineering"
+SUBTITLE: "Bugs bure engineers ki nishani nahi hain. Ye software ki real world se mulaqat ki nishani hain."
+CLOSING_QUOTE: "Software kabhi finish nahi hota — bas release hota hai."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "Real world messy hai"
+      DROP_CAP: true
+      CONTENT: |
+        Har program kuch assumptions ke saath likha jaata hai: network chal raha hai, input sensible hai, clock sahi hai. Real world der-saver in **sabko** tod deti hai.
+
+        Acche engineers aisa code nahi likhte jo kabhi fail na ho. Wo aisa code likhte hain jo *gracefully* fail ho — aur bataye kyun.
+      COMPONENTS:
+        - type: "CALLOUT"
+          STYLE: "gold"
+          TEXT: "Bug report ek gift hai: kisi ne aapke assumptions ki boundary aapke liye dhoondh di."
+  - SECTION:
+      NUM: "II"
+      TITLE: "Tootne se seekhna"
+      CONTENT: |
+        Best teams outages ko science experiment ki tarah treat karti hain. Kya hua, kyun hua, aur next time ise kya rokega?
+      COMPONENTS:
+        - type: "PULL_QUOTE"
+          TEXT: "Insaan ko nahi, process ko blame karo."

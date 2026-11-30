@@ -1,24 +1,6 @@
 @import "tailwindcss";
 
-:root {
-  /* Theme palette — use only these colors across the codebase
-   * frozen-water: backgrounds, surfaces
-   * pacific-blue: secondary accents, paths, strokes
-   * yale-blue: primary text, strong accents, icons
-   * pale-sky: soft highlights, alternate backgrounds
-   * fresh-sky: tertiary accents, nav links
-   */
-  --frozen-water: #bee9e8ff;
-  --pacific-blue: #62b6cbff;
-  --yale-blue: #1b4965ff;
-  --pale-sky: #cae9ffff;
-  --fresh-sky: #5fa8d3ff;
-
-  /* RGB values for rgba() / opacity usage */
-  --yale-blue-rgb: 27, 73, 101;
-  --pacific-blue-rgb: 98, 182, 203;
-  --fresh-sky-rgb: 95, 168, 211;
-}
+/* Colour tokens (--name, --name-rgb) are generated from src/config/theme.ts and injected by the root layout. */
 
 .sn-pro {
   font-family: "SN Pro", sans-serif;
@@ -94,3 +76,111 @@ body {
   transform: translateY(5px);
 
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Funky UI kit — shared by the homepage sections
+   ══════════════════════════════════════════════════════════════ */
+
+/* Bold card with a hard offset shadow. Tilt with --tilt; straightens + lifts on hover. */
+.sticker {
+  background: var(--pale-sky);
+  border: 2.5px solid var(--yale-blue);
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--yale-blue);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+.sticker-hover:hover {
+  transform: rotate(0deg) translate(-3px, -3px);
+  box-shadow: 10px 10px 0 var(--yale-blue);
+}
+.sticker-dark {
+  background: var(--yale-blue);
+  border-color: var(--pale-sky);
+  box-shadow: 6px 6px 0 var(--pacific-blue);
+}
+.sticker-dark.sticker-hover:hover { box-shadow: 10px 10px 0 var(--pacific-blue); }
+
+/* 3D push button */
+.chunky-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  border: 2.5px solid var(--yale-blue);
+  box-shadow: 0 6px 0 var(--yale-blue);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.2s ease;
+}
+.chunky-btn:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 8px 0 var(--yale-blue); }
+.chunky-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--yale-blue); }
+.chunky-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+.chunky-btn--light { background: var(--pale-sky); color: var(--yale-blue); }
+.chunky-btn--dark { background: var(--yale-blue); color: var(--pale-sky); border-color: var(--yale-blue); box-shadow: 0 6px 0 var(--pacific-blue); }
+.chunky-btn--dark:hover { box-shadow: 0 8px 0 var(--pacific-blue); }
+.chunky-btn--dark:active { box-shadow: 0 1px 0 var(--pacific-blue); }
+.chunky-btn--on-dark { border-color: var(--pale-sky); box-shadow: 0 6px 0 var(--pacific-blue); }
+.chunky-btn--on-dark:hover { box-shadow: 0 8px 0 var(--pacific-blue); }
+.chunky-btn--on-dark:active { box-shadow: 0 1px 0 var(--pacific-blue); }
+
+/* Small label pill: "// 01 · ABOUT" */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Bebas Neue", sans-serif;
+  letter-spacing: 0.22em;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+
+/* Input fields inside the contact console */
+.field {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 2.5px solid var(--yale-blue);
+  color: var(--yale-blue);
+  font-family: "SN Pro", sans-serif;
+  outline: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.field::placeholder { color: rgba(var(--yale-blue-rgb), 0.4); }
+.field:focus { box-shadow: 4px 4px 0 var(--pacific-blue); transform: translate(-2px, -2px); }
+.field:disabled { opacity: 0.6; }
+
+@keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); } 50% { transform: translateY(-12px) rotate(var(--tilt, 0deg)); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+.anim-marquee { animation: marquee-x var(--marquee-duration, 22s) linear infinite; }
+.anim-spin-slow { animation: spin-slow 14s linear infinite; }
+.anim-bob { animation: bob 5s ease-in-out infinite; }
+.anim-blink { animation: blink 1.2s ease-in-out infinite; }
+.anim-wiggle { animation: wiggle 2.4s ease-in-out infinite; }
+.anim-marquee-pause:hover .anim-marquee { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-marquee, .anim-spin-slow, .anim-bob, .anim-blink, .anim-wiggle { animation: none !important; }
+  .sticker, .chunky-btn, .field { transition: none; }
+}
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.anim-rise-in { animation: rise-in 0.7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .anim-rise-in { animation: none; } }
+
+/* FAQ accordion (native <details>) */
+.faq-item summary { list-style: none; cursor: pointer; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item .faq-icon { transition: transform 0.25s ease; }
+.faq-item[open] .faq-icon { transform: rotate(45deg); }

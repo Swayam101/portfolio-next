@@ -1,247 +1,105 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import type { Post, Series, RawPost, View, Toast, ValidationResult, LocalDraft } from "./types";
-import { EMPTY_YAML, SCHEMA_PROMPT, TRANSLATION_PROMPT } from "./constants";
-import { LoginScreen } from "./components/LoginScreen";
-import { Sidebar } from "./components/Sidebar";
-import { Toast as ToastComp } from "./components/Toast";
-import { DashboardView } from "./components/DashboardView";
-import { EditorView } from "./components/EditorView";
-import { SeriesView } from "./components/SeriesView";
+import { useCallback, useMemo, useState } from "react";
+import type { EditorForm, RawPost, Toast, ValidationResult, View } from "@/features/admin/types";
+import { SCHEMA_PROMPT, TRANSLATION_PROMPT } from "@/features/admin/constants";
+import { LoginScreen } from "@/features/admin/components/LoginScreen";
+import { Sidebar } from "@/features/admin/components/Sidebar";
+import { Toast as ToastComp } from "@/features/admin/components/Toast";
+import { DashboardView } from "@/features/admin/components/DashboardView";
+import { EditorView } from "@/features/admin/components/EditorView";
+import { SeriesView } from "@/features/admin/components/SeriesView";
+import { EMPTY_FORM, formFromPost, formToSaveBody, useEditorForm } from "@/features/admin/hooks/useEditorForm";
+import { useDrafts } from "@/features/admin/hooks/useDrafts";
+import { useAdminData } from "@/features/admin/hooks/useAdminData";
+import { useDebouncedValue } from "@/features/admin/hooks/useDebouncedValue";
+
+const LANGUAGE_NAMES: Record<string, string> = { hi: "Hindi", hinglish: "Hinglish" };
 
 export default function AdminPage() {
   const [apiKey, setApiKey] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [view, setView] = useState<View>("dashboard");
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [series, setSeries] = useState<Series[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
   const [search, setSearch] = useState("");
   const [filterSeries, setFilterSeries] = useState("");
-  const [total, setTotal] = useState(0);
-  const [toast, setToast] = useState<Toast | null>(null);
-  const [drafts, setDrafts] = useState<LocalDraft[]>([]);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  // Load drafts on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("swayam_blog_drafts");
-      if (stored) setDrafts(JSON.parse(stored));
-    } catch (e) {
-      console.error("Failed to load drafts", e);
-    }
-  }, []);
-
-  // Editor state
-  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
-  const [rawContent, setRawContent] = useState("");
-  const [editingSlug, setEditingSlug] = useState<string | null>(null);
-  const [yaml, setYaml] = useState(EMPTY_YAML);
-  const [yamlHindi, setYamlHindi] = useState("");
-  const [yamlHinglish, setYamlHinglish] = useState("");
-  const [newSlug, setNewSlug] = useState("");
-  const [seriesSlug, setSeriesSlug] = useState("");
-  const [seriesDescription, setSeriesDescription] = useState("");
-  const [editingActive, setEditingActive] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [validating, setValidating] = useState(false);
-  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
-  const [metaTags, setMetaTags] = useState("");
-  const [metaReadTime, setMetaReadTime] = useState("");
-  const [metaDate, setMetaDate] = useState("");
-  const [metaCategory, setMetaCategory] = useState("");
-  const [metaSeoTitle, setMetaSeoTitle] = useState("");
-  const [metaSeoDescription, setMetaSeoDescription] = useState("");
-  const [metaOgImage, setMetaOgImage] = useState("");
-
-  const showToast = useCallback((message: string, type: "success" | "error") => {
+  const showToast = useCallback((message: string, type: Toast["type"]) => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   }, []);
+  const showError = useCallback((message: string) => showToast(message, "error"), [showToast]);
 
   const headers = useMemo(() => ({ "Content-Type": "application/json", "x-api-key": apiKey }), [apiKey]);
 
-  // Debounced search
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [search]);
+  const { posts, series, loading, refresh } = useAdminData({
+    enabled: authenticated,
+    headers,
+    search: debouncedSearch,
+    filterSeries,
+    onError: showError,
+  });
+  const { drafts, saveDraft, deleteDraft } = useDrafts();
+  const { form, setForm } = useEditorForm();
 
-  // Sync active draft to localStorage
-  useEffect(() => {
-    if (!activeDraftId || !authenticated) return;
-    const titleMatch = yaml.match(/^BLOG_TITLE:\s*"?([^"\n]*)"?/);
-    const title = titleMatch?.[1] || newSlug || "Untitled Draft";
-    
-    setDrafts((prev) => {
-      const existing = prev.find(d => d.id === activeDraftId);
-      const updatedDraft: LocalDraft = {
-        id: activeDraftId,
-        title,
-        rawContent,
-        yaml,
-        yamlHindi,
-        yamlHinglish,
-        slug: newSlug,
-        seriesSlug,
-        seriesDescription,
-        active: editingActive,
-        tags: metaTags,
-        readTime: metaReadTime,
-        date: metaDate,
-        category: metaCategory,
-        seoTitle: metaSeoTitle,
-        seoDescription: metaSeoDescription,
-        ogImage: metaOgImage,
-        updatedAt: Date.now()
-      };
-      
-      const isDifferent = !existing || JSON.stringify(existing) !== JSON.stringify(updatedDraft);
-      if (!isDifferent) return prev;
+  // Editor session
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [validating, setValidating] = useState(false);
+  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
 
-      const newDrafts = existing ? prev.map(d => d.id === activeDraftId ? updatedDraft : d) : [updatedDraft, ...prev];
-      localStorage.setItem("swayam_blog_drafts", JSON.stringify(newDrafts));
-      return newDrafts;
-    });
-  }, [
-    activeDraftId, authenticated, rawContent, yaml, yamlHindi, yamlHinglish, 
-    newSlug, seriesSlug, seriesDescription, editingActive, metaTags, 
-    metaReadTime, metaDate, metaCategory, metaSeoTitle, metaSeoDescription, metaOgImage
-  ]);
+  /** Every edit updates the form and autosaves the local draft. */
+  const updateField = useCallback(
+    <K extends keyof EditorForm>(key: K, value: EditorForm[K]) => {
+      const next = { ...form, [key]: value };
+      setForm(next);
+      if (activeDraftId) saveDraft(activeDraftId, next);
+    },
+    [form, setForm, activeDraftId, saveDraft]
+  );
 
-  const fetchPosts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (debouncedSearch) params.set("search", debouncedSearch);
-      if (filterSeries) params.set("series", filterSeries);
-      params.set("all", "true");
-      params.set("limit", "50");
-      const res = await fetch(`/api/blog?${params}`, { headers });
-      if (!res.ok) throw new Error("Failed to fetch posts");
-      const data = await res.json();
-      const all: Post[] = [
-        ...data.series.flatMap((s: Series) => s.posts),
-        ...(data.categories ?? []).flatMap((c: { posts: Post[] }) => c.posts),
-        ...data.standalone,
-      ];
-      setPosts(all);
-      setTotal(all.length);
-    } catch {
-      showToast("Failed to load posts", "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [debouncedSearch, filterSeries, headers, showToast]);
-
-  const fetchSeries = useCallback(async () => {
-    try {
-      const res = await fetch("/api/blog/series", { headers });
-      if (!res.ok) throw new Error("Failed to fetch series");
-      const data = await res.json();
-      setSeries(data.series);
-    } catch {
-      showToast("Failed to load series", "error");
-    }
-  }, [headers, showToast]);
-
-  useEffect(() => {
-    if (authenticated) { fetchPosts(); fetchSeries(); }
-  }, [authenticated, fetchPosts, fetchSeries]);
-
-  useEffect(() => {
-    if (authenticated) fetchPosts();
-  }, [debouncedSearch, filterSeries, authenticated, fetchPosts]);
-
-  const openEditor = async (slug?: string) => {
-    if (slug) {
-      try {
-        const res = await fetch(`/api/blog/raw/${slug}`, { headers });
-        if (!res.ok) throw new Error("Failed to fetch post");
-        const data: RawPost = await res.json();
-        setActiveDraftId(`draft-${slug}`);
-        setEditingSlug(slug);
-        setRawContent("");
-        setYaml(data.yaml);
-        setYamlHindi(data.yamlHindi || "");
-        setYamlHinglish(data.yamlHinglish || "");
-        setNewSlug(slug);
-        setSeriesSlug(data.seriesSlug || "");
-        setSeriesDescription(data.seriesDescription || "");
-        setEditingActive(data.active);
-        setMetaTags(data.tags || "");
-        setMetaReadTime(data.readTime || "");
-        setMetaDate(data.date || "");
-        setMetaCategory(data.category || "");
-        setMetaSeoTitle(data.seoTitle || "");
-        setMetaSeoDescription(data.seoDescription || "");
-        setMetaOgImage(data.ogImage || "");
-      } catch {
-        showToast("Failed to load post", "error");
-        return;
-      }
-    } else {
-      setActiveDraftId(`draft-${Date.now()}`);
-      setEditingSlug(null);
-      setRawContent("");
-      setYaml(EMPTY_YAML);
-      setYamlHindi("");
-      setYamlHinglish("");
-      setNewSlug("");
-      setSeriesSlug("");
-      setSeriesDescription("");
-      setEditingActive(true);
-      setMetaTags(""); setMetaReadTime(""); setMetaDate("");
-      setMetaCategory(""); setMetaSeoTitle(""); setMetaSeoDescription(""); setMetaOgImage("");
-    }
+  const startEditing = (draftId: string, slug: string | null, initial: EditorForm) => {
+    setActiveDraftId(draftId);
+    setEditingSlug(slug);
+    setForm(initial);
     setValidationResult(null);
     setView("editor");
+  };
+
+  const openEditor = async (slug?: string) => {
+    if (!slug) return startEditing(`draft-${Date.now()}`, null, EMPTY_FORM);
+    try {
+      const res = await fetch(`/api/blog/raw/${slug}`, { headers });
+      if (!res.ok) throw new Error("Failed to fetch post");
+      const post: RawPost = await res.json();
+      startEditing(`draft-${slug}`, slug, formFromPost(post));
+    } catch {
+      showError("Failed to load post");
+    }
   };
 
   const openDraft = (draftId: string) => {
-    const draft = drafts.find(d => d.id === draftId);
+    const draft = drafts.find((d) => d.id === draftId);
     if (!draft) return;
-    setActiveDraftId(draft.id);
-    setEditingSlug(draft.slug || null);
-    setRawContent(draft.rawContent || "");
-    setYaml(draft.yaml || EMPTY_YAML);
-    setYamlHindi(draft.yamlHindi || "");
-    setYamlHinglish(draft.yamlHinglish || "");
-    setNewSlug(draft.slug || "");
-    setSeriesSlug(draft.seriesSlug || "");
-    setSeriesDescription(draft.seriesDescription || "");
-    setEditingActive(draft.active ?? true);
-    setMetaTags(draft.tags || "");
-    setMetaReadTime(draft.readTime || "");
-    setMetaDate(draft.date || "");
-    setMetaCategory(draft.category || "");
-    setMetaSeoTitle(draft.seoTitle || "");
-    setMetaSeoDescription(draft.seoDescription || "");
-    setMetaOgImage(draft.ogImage || "");
-    setValidationResult(null);
-    setView("editor");
+    startEditing(draft.id, draft.slug || null, { ...EMPTY_FORM, ...draft });
   };
 
-  const deleteDraft = (draftId: string) => {
-    setDrafts(prev => {
-      const newDrafts = prev.filter(d => d.id !== draftId);
-      localStorage.setItem("swayam_blog_drafts", JSON.stringify(newDrafts));
-      return newDrafts;
-    });
-    if (activeDraftId === draftId) {
-      setView("dashboard");
-    }
+  const handleDeleteDraft = (draftId: string) => {
+    deleteDraft(draftId);
+    if (activeDraftId === draftId) setView("dashboard");
   };
 
   const handleValidate = async (yamlToValidate: string) => {
     setValidating(true);
     setValidationResult(null);
     try {
-      const res = await fetch("/api/blog/validate", { method: "POST", headers, body: JSON.stringify({ yaml: yamlToValidate }) });
+      const res = await fetch("/api/blog/validate", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ yaml: yamlToValidate }),
+      });
       const data = await res.json();
       setValidationResult(data);
       if (data.valid) showToast("YAML is valid", "success");
@@ -253,32 +111,21 @@ export default function AdminPage() {
   };
 
   const handleSave = async () => {
-    if (!newSlug.trim()) { showToast("Slug is required", "error"); return; }
+    if (!form.slug.trim()) return showError("Slug is required");
     setSaving(true);
     try {
-      const body: Record<string, string> = { slug: newSlug.trim(), yaml };
-      if (editingSlug) body.originalSlug = editingSlug;
-      if (yamlHindi.trim()) body.yamlHindi = yamlHindi.trim();
-      if (yamlHinglish.trim()) body.yamlHinglish = yamlHinglish.trim();
-      if (seriesSlug.trim()) body.seriesSlug = seriesSlug.trim();
-      if (seriesDescription.trim()) body.seriesDescription = seriesDescription.trim();
-      if (metaTags) body.tags = metaTags;
-      if (metaReadTime) body.readTime = metaReadTime;
-      if (metaDate) body.date = metaDate;
-      if (metaCategory) body.category = metaCategory;
-      if (metaSeoTitle) body.seoTitle = metaSeoTitle;
-      if (metaSeoDescription) body.seoDescription = metaSeoDescription;
-      if (metaOgImage) body.ogImage = metaOgImage;
-
-      const res = await fetch("/api/blog", { method: "POST", headers, body: JSON.stringify(body) });
+      const res = await fetch("/api/blog", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(formToSaveBody(form, editingSlug)),
+      });
       const data = await res.json();
-      if (!res.ok) { showToast(data.error || "Failed to save", "error"); return; }
+      if (!res.ok) return showError(data.error || "Failed to save");
       showToast(editingSlug ? "Post updated successfully" : "Post created successfully", "success");
       setEditingSlug(data.slug);
-      fetchPosts();
-      fetchSeries();
+      refresh();
     } catch {
-      showToast("Failed to save post", "error");
+      showError("Failed to save post");
     } finally {
       setSaving(false);
     }
@@ -289,68 +136,124 @@ export default function AdminPage() {
     const action = newActive ? "activate" : "deactivate";
     if (!confirm(`${action.charAt(0).toUpperCase() + action.slice(1)} "${slug}"?`)) return;
     try {
-      const res = await fetch(`/api/blog/${slug}`, { method: "PATCH", headers, body: JSON.stringify({ active: newActive }) });
+      const res = await fetch(`/api/blog/${slug}`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ active: newActive }),
+      });
       if (!res.ok) throw new Error("Failed to toggle");
       showToast(newActive ? "Post activated" : "Post deactivated", "success");
-      fetchPosts();
-      fetchSeries();
+      refresh();
     } catch {
-      showToast(`Failed to ${action} post`, "error");
+      showError(`Failed to ${action} post`);
     }
   };
 
-  const handleCopyTranslationPrompt = (lang: string) => {
-    const languageMap: Record<string, string> = {
-      hi: "Hindi",
-      hinglish: "Hinglish",
-    };
-    const languageName = languageMap[lang] || lang;
-    const prompt = TRANSLATION_PROMPT.replace("{LANGUAGE}", languageName);
-    const textToCopy = `${prompt}\n\n---\n\nSOURCE YAML:\n\n${yaml}`;
-    navigator.clipboard.writeText(textToCopy);
-    showToast(`Translation prompt for ${languageName} copied`, "success");
+  const uploadImage = async (file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch("/api/blog/upload", { method: "POST", headers: { "x-api-key": apiKey }, body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    return data.url as string;
   };
 
-  const handleCopyGeneratePrompt = () => {
-    navigator.clipboard.writeText(`${SCHEMA_PROMPT}\n\n---\n\nBLOG CONTENT:\n\n${rawContent}`);
-    showToast("Prompt + content copied to clipboard", "success");
+  const copyToClipboard = (text: string, message: string) => {
+    navigator.clipboard.writeText(text);
+    showToast(message, "success");
   };
+
+  const handleCopyTranslationPrompt = (lang: string) => {
+    const languageName = LANGUAGE_NAMES[lang] || lang;
+    const prompt = TRANSLATION_PROMPT.replace("{LANGUAGE}", languageName);
+    copyToClipboard(`${prompt}\n\n---\n\nSOURCE YAML:\n\n${form.yaml}`, `Translation prompt for ${languageName} copied`);
+  };
+
+  const handleCopyGeneratePrompt = () =>
+    copyToClipboard(`${SCHEMA_PROMPT}\n\n---\n\nBLOG CONTENT:\n\n${form.rawContent}`, "Prompt + content copied to clipboard");
 
   if (!authenticated) {
-    return <LoginScreen onLogin={(key) => { setApiKey(key); setAuthenticated(true); }} />;
+    return (
+      <LoginScreen
+        onLogin={async (key) => {
+          try {
+            const res = await fetch("/api/blog/series", { headers: { "x-api-key": key } });
+            if (res.status === 401) return "Wrong API key.";
+            if (res.status === 503) return "The blog API is not configured on the server (BLOG_API_KEY).";
+            if (!res.ok) return `Server error (${res.status}). Try again.`;
+          } catch {
+            return "Could not reach the server.";
+          }
+          setApiKey(key);
+          setAuthenticated(true);
+          return null;
+        }}
+      />
+    );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0d1b24", color: "#d4f0f0", fontFamily: "'SN Pro', sans-serif", display: "flex" }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "var(--ink-deep)",
+        color: "var(--mist)",
+        fontFamily: "'SN Pro', sans-serif",
+        display: "flex",
+      }}
+    >
       {toast && <ToastComp toast={toast} />}
-      <Sidebar view={view} onNavigate={(v) => { if (v === "editor" && !editingSlug) openEditor(); else setView(v); }} onLogout={() => setAuthenticated(false)} />
+      <Sidebar
+        view={view}
+        onNavigate={(v) => (v === "editor" && !editingSlug ? openEditor() : setView(v))}
+        onLogout={() => setAuthenticated(false)}
+      />
 
       <main style={{ flex: 1, padding: "28px 36px", overflowY: "auto" }}>
         {view === "dashboard" && (
-          <DashboardView posts={posts} drafts={drafts} total={total} loading={loading} search={search} filterSeries={filterSeries} series={series}
-            onSearchChange={setSearch} onSeriesChange={setFilterSeries} onEdit={openEditor} onOpenDraft={openDraft} onDeleteDraft={deleteDraft} onToggleActive={handleToggleActive} onNew={() => openEditor()} />
+          <DashboardView
+            posts={posts}
+            drafts={drafts}
+            total={posts.length}
+            loading={loading}
+            search={search}
+            filterSeries={filterSeries}
+            series={series}
+            onSearchChange={setSearch}
+            onSeriesChange={setFilterSeries}
+            onEdit={openEditor}
+            onOpenDraft={openDraft}
+            onDeleteDraft={handleDeleteDraft}
+            onToggleActive={handleToggleActive}
+            onNew={() => openEditor()}
+          />
         )}
         {view === "editor" && (
           <EditorView
-            editingSlug={editingSlug} rawContent={rawContent} yaml={yaml} yamlHindi={yamlHindi} yamlHinglish={yamlHinglish} newSlug={newSlug} seriesSlug={seriesSlug} seriesDescription={seriesDescription} active={editingActive}
-            metaTags={metaTags} metaReadTime={metaReadTime} metaDate={metaDate} metaCategory={metaCategory} metaSeoTitle={metaSeoTitle} metaSeoDescription={metaSeoDescription} metaOgImage={metaOgImage}
-            validationResult={validationResult} saving={saving} validating={validating}
-            onRawContentChange={setRawContent} onYamlChange={setYaml} onYamlHindiChange={setYamlHindi} onYamlHinglishChange={setYamlHinglish} onSlugChange={setNewSlug} onSeriesSlugChange={setSeriesSlug} onSeriesDescChange={setSeriesDescription}
-            onMetaTagsChange={setMetaTags} onMetaReadTimeChange={setMetaReadTime} onMetaDateChange={setMetaDate} onMetaCategoryChange={setMetaCategory}
-            onMetaSeoTitleChange={setMetaSeoTitle} onMetaSeoDescriptionChange={setMetaSeoDescription} onMetaOgImageChange={setMetaOgImage}
-            onValidate={handleValidate} onSave={handleSave} onBack={() => setView("dashboard")}
-            onCopyTranslationPrompt={handleCopyTranslationPrompt} onCopyGeneratePrompt={handleCopyGeneratePrompt} />
+            editingSlug={editingSlug}
+            form={form}
+            onFieldChange={updateField}
+            validationResult={validationResult}
+            saving={saving}
+            validating={validating}
+            onValidate={handleValidate}
+            onSave={handleSave}
+            onBack={() => setView("dashboard")}
+            onCopyTranslationPrompt={handleCopyTranslationPrompt}
+            onCopyGeneratePrompt={handleCopyGeneratePrompt}
+            onUploadImage={uploadImage}
+          />
         )}
-        {view === "series" && <SeriesView series={series} onRefresh={fetchSeries} onEditPost={openEditor} />}
+        {view === "series" && <SeriesView series={series} onRefresh={refresh} onEditPost={openEditor} />}
       </main>
 
       <style>{`
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
         * { box-sizing: border-box; }
-        input:focus, textarea:focus, select:focus { border-color: #5bbfbf !important; }
+        input:focus, textarea:focus, select:focus { border-color: var(--teal) !important; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(91,191,191,0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: rgba(var(--teal-rgb),0.2); border-radius: 3px; }
       `}</style>
     </div>
   );

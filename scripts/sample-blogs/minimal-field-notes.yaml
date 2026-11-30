@@ -1,0 +1,29 @@
+# Minimal / alternative-syntax post (uncategorized → shown under "Uncategorized"):
+# numeric NUMs, nested "- IMAGE:" and flow-style components, no KICKER / CLOSING_QUOTE / SIDEBAR_TOC,
+# STAT_STRIP using VALUE instead of NUM, and one unfinished image (no SRC) that the site hides
+# and the admin warns about.
+BLOG_TITLE: "Field Notes: Small Things I Learned This Month"
+SUBTITLE: "A loose collection of short lessons — no grand theme, just notes."
+SECTIONS:
+  - SECTION:
+      NUM: 1
+      TITLE: "Name things for the reader"
+      CONTENT: |
+        A variable called `data` tells you nothing. A variable called `unpaidInvoices` tells you the whole story.
+      COMPONENTS:
+        - IMAGE:
+            CAPTION: "Nested IMAGE syntax with CAPTION instead of TITLE"
+            DESCRIPTION: "Planet illustration"
+            ASPECT: "square"
+            SRC: "{{img:planet}}"
+        - IMAGE:
+            TITLE: "Unfinished image — hidden on the site"
+            DESCRIPTION: "This generation prompt must never reach readers."
+  - SECTION:
+      NUM: 2
+      TITLE: "Measure before optimising"
+      CONTENT: |
+        Most "slow" code is fast. Profile first; the bottleneck is almost never where you guessed.
+      COMPONENTS:
+        - { type: "STAT_STRIP", STATS: [ { VALUE: "90%", LABEL: "Time in 10% of code" }, { VALUE: 1, LABEL: "Profiler run needed" } ] }
+        - { CALLOUT: { STYLE: "red", TEXT: "Premature optimisation makes code *harder* to change later." } }

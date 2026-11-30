@@ -1,13 +1,14 @@
+"use client";
+
 import { useEffect, useRef } from "react";
-import { useHydrationSafeMediaQuery } from "../../hooks/useHydrationSafeMediaQuery";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useHydrationSafeMediaQuery } from "@/hooks/useHydrationSafeMediaQuery";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 const PATH_D = "M -70,300 L 165,300 A 25 25 0 0 1 190 325 L 190,1000";
 
 /**
- * Dotted path on left 30%: horizontal from left → rounded corner → vertical down.
- * Rocket follows path exactly using getPointAtLength.
+ * Dotted path on the left: horizontal from the left edge → rounded corner → straight down.
+ * The rocket follows the path (getPointAtLength) and the dotted trail is drawn behind it.
  */
 export function PathRocketAnimation({
   sectionRef,
@@ -17,10 +18,11 @@ export function PathRocketAnimation({
   const containerRef = useRef<HTMLDivElement>(null);
   const rocketRef = useRef<SVGImageElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const trailRef = useRef<SVGPathElement>(null);
   const isMobile = useHydrationSafeMediaQuery({ maxWidth: 767 });
 
-  const rocketW = isMobile ? 120 : 400;
-  const rocketH = isMobile ? 80 : 400;
+  const rocketW = isMobile ? 120 : 330;
+  const rocketH = isMobile ? 80 : 330;
 
   useEffect(() => {
     if (isMobile) return;
@@ -30,51 +32,38 @@ export function PathRocketAnimation({
     const path = pathRef.current;
     if (!section || !container || !rocket || !path) return;
 
+    const trail = trailRef.current;
     const pathLength = path.getTotalLength();
-    path.style.strokeDasharray = "5 5";
-    gsap.set(path, { strokeDashoffset: pathLength });
+    // The dotted line is revealed through a solid mask stroke that grows behind the rocket.
+    if (trail) {
+      trail.style.strokeDasharray = `${pathLength}`;
+      trail.style.strokeDashoffset = `${pathLength}`;
+    }
 
-    // Reveal dotted path on scroll (extended range for slower, smoother feel)
-    gsap.to(path, {
-      strokeDashoffset: 0,
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top 80%",
-        endTrigger: "#footer-cta",
-        end: "top 50%",
-        scrub: 1,
-      },
-    });
-
-    // Rocket on path: use getPointAtLength for exact position
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: "top 80%",
-        endTrigger: "#footer-cta",
-        end: "top 50%",
-        scrub: 2.5,
-      },
-    });
-
-    const setRocketPosition = (scrollProgress: number) => {
-      const progress = scrollProgress;
+    const setProgress = (progress: number) => {
       const len = progress * pathLength;
       const pt = path.getPointAtLength(len);
       const ptAhead = path.getPointAtLength(Math.min(len + 2, pathLength));
-      const angle = Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x);
-      const deg = (angle * 180) / Math.PI;
-
+      const deg = (Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * 180) / Math.PI;
       rocket.setAttribute("x", String(pt.x - rocketW / 2));
       rocket.setAttribute("y", String(pt.y - rocketH / 2));
       rocket.setAttribute("transform", `rotate(${deg} ${pt.x} ${pt.y})`);
+      if (trail) trail.style.strokeDashoffset = `${pathLength - len}`;
     };
 
-    tl.to({}, { duration: 1, ease: "none", onUpdate: function () { setRocketPosition(this.progress()); } });
-
-    // Set initial position immediately (onUpdate may not fire until scroll)
-    setRocketPosition(0);
+    // One timeline drives rocket + trail so they never drift apart.
+    // Window: section top at 38% → section bottom at 30% of the viewport — keeps the rocket
+    // riding near the middle of the viewport beside the cards, finishing with the last one.
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top 38%",
+        end: "bottom 30%",
+        scrub: 1,
+      },
+    });
+    tl.to({}, { duration: 1, ease: "none", onUpdate() { setProgress(this.progress()); } });
+    setProgress(0);
 
     return () => {
       ScrollTrigger.getAll().forEach((st) => {
@@ -97,9 +86,15 @@ export function PathRocketAnimation({
         preserveAspectRatio="xMinYMin slice"
         style={{ overflow: "visible" }}
       >
+        <defs>
+          <mask id="rocket-trail-mask" maskUnits="userSpaceOnUse" x="-200" y="0" width="800" height="1100">
+            <path ref={trailRef} d={PATH_D} fill="none" stroke="white" strokeWidth="8" />
+          </mask>
+        </defs>
         <path
           ref={pathRef}
           d={PATH_D}
+          mask="url(#rocket-trail-mask)"
           fill="none"
           stroke="var(--pacific-blue)"
           strokeWidth="1.5"

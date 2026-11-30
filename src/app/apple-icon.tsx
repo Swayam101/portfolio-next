@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { palette } from "@/config/theme";
 
 // Image metadata
 export const size = {
@@ -14,13 +15,13 @@ export default function AppleIcon() {
       <div
         style={{
           fontSize: 100,
-          background: "#1b4965",
+          background: palette.yaleBlue,
           width: "100%",
           height: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#bee9e8",
+          color: palette.frozenWater,
           fontWeight: 900,
           fontFamily: "sans-serif",
         }}

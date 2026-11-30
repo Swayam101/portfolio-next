@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import REASONS from "../data/reasons-to-work";
-import MarqueeStrip from "../components/ui/MaqueeStrip";
-import C from "../constants/colors";
-import ReasonCard from "../components/ui/ReasonCard";
-import { PathRocketAnimation } from "../components/why-work-with-me/PathRocketAnimation";
+import { REASONS } from "@/data/reasons";
+import { MarqueeStrip } from "@/components/ui/MarqueeStrip";
+import { palette } from "@/config/theme";
+import { ReasonCard } from "@/components/ui/ReasonCard";
+import { PathRocketAnimation } from "@/components/why-work-with-me/PathRocketAnimation";
+import { gsap } from "@/lib/gsap";
 
 
-export default function WhyWorkWithMe() {
+export function WhyWorkWithMeSection() {
   const headingRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -28,11 +28,8 @@ export default function WhyWorkWithMe() {
 
   return (
     <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,600;1,400&display=swap');
-      `}</style>
-
       <section
+        id="why"
         ref={sectionRef}
         className="w-full relative overflow-hidden bg-[var(--frozen-water)] py-24 md:py-32"
       >
@@ -74,7 +71,7 @@ export default function WhyWorkWithMe() {
           <div style={{
             marginTop: "4rem",
             height: "2px",
-            background: `linear-gradient(90deg, transparent, ${C.pacificBlue}88, transparent)`,
+            background: `linear-gradient(90deg, transparent, ${palette.pacificBlue}88, transparent)`,
             borderRadius: "2px",
           }} />
         </div>

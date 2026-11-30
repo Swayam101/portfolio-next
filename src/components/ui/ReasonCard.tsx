@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect, memo } from "react";
-import type REASONS from "../../data/reasons-to-work";
-import C from "../../constants/colors";
-import AnimatedCounter from "./AnimatedCounter";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+"use client";
 
-type Reason = (typeof REASONS)[number];
+import { useState, useRef, useEffect, memo } from "react";
+import type { Reason } from "@/data/reasons";
+import { palette } from "@/config/theme";
+import { AnimatedCounter } from "./AnimatedCounter";
+import { ScrollTrigger } from "@/lib/gsap";
+
 
 interface CardProps {
   reason: Reason;
@@ -12,7 +13,7 @@ interface CardProps {
   isEven: boolean;
 }
 
-const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps) {
+export const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps) {
     const cardRef = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -35,8 +36,8 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
         onMouseLeave={() => setHovered(false)}
         style={{
           position: "relative",
-          background: hovered ? C.paleSky : C.yaleBlue08,
-          border: `1.5px solid ${hovered ? C.pacificBlue : C.pacificBlue + "44"}`,
+          background: hovered ? palette.paleSky : "rgba(var(--yale-blue-rgb), 0.08)",
+          border: `1.5px solid ${hovered ? palette.pacificBlue : palette.pacificBlue + "44"}`,
           borderRadius: "3px",
           padding: "2rem 1.75rem 1.75rem",
           opacity: visible ? 1 : 0,
@@ -57,7 +58,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
           height: "0",
           borderStyle: "solid",
           borderWidth: `0 ${hovered ? "28px" : "20px"} ${hovered ? "28px" : "20px"} 0`,
-          borderColor: `transparent ${hovered ? C.pacificBlue : C.pacificBlue + "66"} transparent transparent`,
+          borderColor: `transparent ${hovered ? palette.pacificBlue : palette.pacificBlue + "66"} transparent transparent`,
           transition: "border-width 0.3s ease, border-color 0.3s ease",
         }} />
   
@@ -69,7 +70,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
           fontFamily: "'Bebas Neue', sans-serif",
           fontSize: "6rem",
           lineHeight: 1,
-          color: `${C.pacificBlue}18`,
+          color: `${palette.pacificBlue}18`,
           pointerEvents: "none",
           userSelect: "none",
           letterSpacing: "-0.02em",
@@ -82,7 +83,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
         <div style={{
           fontFamily: "monospace",
           fontSize: "1.3rem",
-          color: C.pacificBlue,
+          color: palette.pacificBlue,
           marginBottom: "0.9rem",
           lineHeight: 1,
         }}>
@@ -94,7 +95,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
           fontFamily: "'Bebas Neue', sans-serif",
           fontSize: "0.72rem",
           letterSpacing: "0.2em",
-          color: C.freshSky,
+          color: palette.freshSky,
           marginBottom: "0.45rem",
         }}>
           <AnimatedCounter target={parseInt(reason.num)} trigger={visible} />
@@ -107,7 +108,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
           fontSize: "2rem",
           letterSpacing: "0.05em",
           lineHeight: 1.1,
-          color: C.yaleBlue,
+          color: palette.yaleBlue,
           margin: "0 0 0.75rem",
           transition: "color 0.2s ease",
         }}>
@@ -120,7 +121,7 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
          style={{
           fontSize: "1rem",
           lineHeight: 1.72,
-          color: `${C.yaleBlue}bb`,
+          color: `${palette.yaleBlue}bb`,
           margin: 0,
           position: "relative",
           zIndex: 1,
@@ -135,11 +136,9 @@ const ReasonCard = memo(function ReasonCard({ reason, index, isEven }: CardProps
           left: 0,
           height: "2px",
           width: hovered ? "100%" : "0%",
-          background: `linear-gradient(90deg, ${C.yaleBlue}, ${C.pacificBlue}, ${C.freshSky})`,
+          background: `linear-gradient(90deg, ${palette.yaleBlue}, ${palette.pacificBlue}, ${palette.freshSky})`,
           transition: "width 0.5s cubic-bezier(0.22,1,0.36,1)",
         }} />
       </div>
     );
 });
-
-export default ReasonCard;

@@ -1,0 +1,32 @@
+# Series part 1 of 3 ("how-computers-talk"). No SIDEBAR_TOC — derived from sections.
+BLOG_TITLE: "Bits and Bytes: The Alphabet of Machines"
+KICKER: "Series · How Computers Talk"
+SUBTITLE: "Everything a computer says is built from two symbols. Here's how that's enough."
+CLOSING_QUOTE: "Two letters, infinite stories."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "On and off"
+      DROP_CAP: true
+      CONTENT: |
+        A **bit** is the smallest piece of information there is: on or off, yes or no, 1 or 0. Alone it says very little.
+
+        Put eight together and you get a **byte** — enough to count to 255, or to store one letter of this sentence.
+      COMPONENTS:
+        - type: "STAT_STRIP"
+          STATS:
+            - NUM: "8"
+              LABEL: "Bits in a byte"
+            - NUM: "256"
+              LABEL: "Values per byte"
+  - SECTION:
+      NUM: "II"
+      TITLE: "From numbers to meaning"
+      CONTENT: |
+        Meaning comes from agreement. The byte `01000001` is the number 65 — or the letter *A*, if both sides agree to use the same table.
+
+        That idea, *shared agreement*, is the thread running through this whole series.
+      COMPONENTS:
+        - type: "CALLOUT"
+          STYLE: "gold"
+          TEXT: "Next in the series: how those bytes get chopped into packets and sent across the world."

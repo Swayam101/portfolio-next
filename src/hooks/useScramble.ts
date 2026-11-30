@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -8,10 +10,7 @@ export function useScramble(text: string, trigger: boolean) {
 
   useEffect(() => {
     if (frameRef.current) clearTimeout(frameRef.current);
-    if (!trigger) {
-      setDisplay(text);
-      return;
-    }
+    if (!trigger) return;
     let iteration = 0;
     const total = text.length * 2.5;
     function step() {
@@ -34,5 +33,5 @@ export function useScramble(text: string, trigger: boolean) {
     };
   }, [trigger, text]);
 
-  return display;
+  return trigger ? display : text;
 }

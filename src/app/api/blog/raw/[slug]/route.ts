@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkApiKey } from "@/lib/adminAuth";
+import { checkApiKey } from "@/features/admin/apiAuth";
 import { getRawPost } from "@/features/blog/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const authError = checkApiKey(_req);
+  const authError = checkApiKey(req);
   if (authError) return authError;
 
   try {

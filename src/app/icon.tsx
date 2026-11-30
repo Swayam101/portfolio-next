@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { palette } from "@/config/theme";
 
 // Image metadata
 export const size = {
@@ -14,13 +15,13 @@ export default function Icon() {
       <div
         style={{
           fontSize: 24,
-          background: "linear-gradient(135deg, #1b4965 0%, #62b6cb 100%)",
+          background: `linear-gradient(135deg, ${palette.yaleBlue} 0%, ${palette.pacificBlue} 100%)`,
           width: "100%",
           height: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#bee9e8",
+          color: palette.frozenWater,
           fontWeight: 900,
           fontFamily: "sans-serif",
         }}

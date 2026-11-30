@@ -1,14 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseBlogYaml } from "@/features/blog/parseYaml";
-import { revalidatePath } from "next/cache";
-import { checkApiKey } from "@/lib/adminAuth";
+import { checkApiKey } from "@/features/admin/apiAuth";
 import { BLOG_CATEGORIES } from "@/features/blog/types";
-import {
-  listPostsForAdmin,
-  upsertPost,
-  getExistingSeriesSlug,
-  cleanupOrphanedSeries,
-} from "@/features/blog/db";
+import { listPostsForAdmin, upsertPost, SlugConflictError, type PostInput } from "@/features/blog/db";
+import { revalidateBlog } from "@/features/blog/revalidate";
 
 const VALID_CATEGORIES = BLOG_CATEGORIES.map((c) => c.slug);
 
@@ -26,7 +21,7 @@ export async function GET(req: NextRequest) {
     const showAll = searchParams.get("all") === "true";
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
     const limit = Math.min(
-      50,
+      200,
       Math.max(1, parseInt(searchParams.get("limit") || "20", 10))
     );
 
@@ -59,107 +54,81 @@ export async function GET(req: NextRequest) {
   }
 }
 
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const OPTIONAL_TEXT_FIELDS = [
+  "yamlHindi",
+  "yamlHinglish",
+  "seriesSlug",
+  "seriesDescription",
+  "tags",
+  "readTime",
+  "date",
+  "category",
+  "seoTitle",
+  "seoDescription",
+  "ogImage",
+] as const;
+
+const bad = (error: string, details?: string, status = 400) =>
+  NextResponse.json(details ? { error, details } : { error }, { status });
+
+/**
+ * Create or update a post.
+ * Optional text fields: omitted → unchanged, "" → cleared. `active` (boolean) is optional.
+ */
 export async function POST(req: NextRequest) {
+  const authError = checkApiKey(req);
+  if (authError) return authError;
+
+  let body: Record<string, unknown>;
   try {
-    const authError = checkApiKey(req);
-    if (authError) return authError;
+    body = await req.json();
+  } catch {
+    return bad("Request body must be JSON");
+  }
 
-    const body = await req.json();
-    const { originalSlug, slug, yaml, yamlHindi, yamlHinglish, seriesSlug, seriesDescription, category } = body;
+  const { originalSlug, slug, yaml, active } = body;
+  if (typeof slug !== "string" || !SLUG_PATTERN.test(slug)) {
+    return bad("Invalid slug. Use lowercase letters, numbers and hyphens only (e.g. 'my-new-post').");
+  }
+  if (originalSlug !== undefined && typeof originalSlug !== "string") return bad("'originalSlug' must be a string");
+  if (typeof yaml !== "string" || !yaml.trim()) return bad("Missing or invalid 'yaml' field");
+  if (active !== undefined && typeof active !== "boolean") return bad("'active' must be a boolean");
 
-    if (!slug || typeof slug !== "string") {
-      return NextResponse.json(
-        { error: "Missing or invalid 'slug' field" },
-        { status: 400 }
-      );
-    }
+  const input: PostInput = { yaml, active: active as boolean | undefined };
+  for (const key of OPTIONAL_TEXT_FIELDS) {
+    const value = body[key];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "string") return bad(`'${key}' must be a string`);
+    input[key] = value;
+  }
 
-    if (!yaml || typeof yaml !== "string") {
-      return NextResponse.json(
-        { error: "Missing or invalid 'yaml' field" },
-        { status: 400 }
-      );
-    }
+  if (input.category && !VALID_CATEGORIES.includes(input.category as (typeof VALID_CATEGORIES)[number])) {
+    return bad("Invalid category. Must be one of: " + VALID_CATEGORIES.join(", "));
+  }
+  if (input.seriesSlug && !SLUG_PATTERN.test(input.seriesSlug.trim())) {
+    return bad("Invalid series slug. Use lowercase letters, numbers and hyphens only.");
+  }
 
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid slug format. Use lowercase letters, numbers, and hyphens only (e.g. 'my-new-post')",
-        },
-        { status: 400 }
-      );
-    }
-
+  for (const [label, source] of [["English", yaml], ["Hindi", input.yamlHindi], ["Hinglish", input.yamlHinglish]] as const) {
+    if (!source?.trim()) continue;
     try {
-      parseBlogYaml(yaml);
-      if (yamlHindi && typeof yamlHindi === "string" && yamlHindi.trim()) parseBlogYaml(yamlHindi);
-      if (yamlHinglish && typeof yamlHinglish === "string" && yamlHinglish.trim()) parseBlogYaml(yamlHinglish);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Unknown validation error";
-      return NextResponse.json(
-        { error: "Invalid YAML format", details: message },
-        { status: 400 }
-      );
+      parseBlogYaml(source);
+    } catch (err) {
+      return bad(`Invalid ${label} YAML`, err instanceof Error ? err.message : "Unknown validation error");
     }
+  }
 
-    if (
-      typeof category === "string" &&
-      category !== "" &&
-      !VALID_CATEGORIES.includes(category as (typeof VALID_CATEGORIES)[number])
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid category. Must be one of: " + VALID_CATEGORIES.join(", "),
-        },
-        { status: 400 }
-      );
-    }
-
-    const oldSeriesSlug = await getExistingSeriesSlug(slug);
-
-    const metadata: Record<string, string | undefined> = {
-      tags: body.tags,
-      readTime: body.readTime,
-      date: body.date,
-      category: body.category,
-      seoTitle: body.seoTitle,
-      seoDescription: body.seoDescription,
-      ogImage: body.ogImage,
-    };
-    if (typeof seriesSlug === "string" && seriesSlug.trim()) {
-      metadata.seriesSlug = seriesSlug.trim();
-    }
-    if (typeof seriesDescription === "string" && seriesDescription.trim()) {
-      metadata.seriesDescription = seriesDescription.trim();
-    }
-
-    await upsertPost(originalSlug, slug, yaml, yamlHindi, yamlHinglish, metadata);
-
-    if (oldSeriesSlug) {
-      const newSeriesSlug =
-        typeof seriesSlug === "string" && seriesSlug.trim()
-          ? seriesSlug.trim()
-          : undefined;
-      if (oldSeriesSlug !== newSeriesSlug) {
-        await cleanupOrphanedSeries(oldSeriesSlug, slug);
-      }
-    }
-
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${slug}`);
-
+  try {
+    const result = await upsertPost(originalSlug || undefined, slug, input);
+    revalidateBlog(slug, originalSlug as string | undefined);
     return NextResponse.json(
-      { message: "Blog post saved successfully", slug },
-      { status: 200 }
+      { message: result.created ? "Post created" : "Post updated", slug: result.slug },
+      { status: result.created ? 201 : 200 }
     );
   } catch (error) {
+    if (error instanceof SlugConflictError) return bad(error.message, undefined, 409);
     console.error("[API /api/blog] Error saving blog post:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    );
+    return bad("Internal Server Error", undefined, 500);
   }
 }

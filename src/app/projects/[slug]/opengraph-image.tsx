@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import MY_PROJECTS from "@/data/projects";
+import { PROJECTS } from "@/data/projects";
+import { palette, rgba } from "@/config/theme";
 
 export const alt = "Project";
 export const size = {
@@ -14,24 +15,26 @@ interface Props {
 
 export default async function Image({ params }: Props) {
   const { slug } = await params;
-  const project = MY_PROJECTS.find((p) => p.slug === slug);
+  const project = PROJECTS.find((p) => p.slug === slug);
 
   if (!project) {
     return new ImageResponse(
-      <div
-        style={{
-          fontSize: 60,
-          background: "#1b4965",
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#bee9e8",
-        }}
-      >
-        Project
-      </div>
+      (
+        <div
+          style={{
+            fontSize: 60,
+            background: palette.yaleBlue,
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: palette.frozenWater,
+          }}
+        >
+          Project
+        </div>
+      ),
     );
   }
 
@@ -39,13 +42,13 @@ export default async function Image({ params }: Props) {
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #1b4965 0%, #5fa8d3 100%)",
+          background: `linear-gradient(135deg, ${palette.yaleBlue} 0%, ${palette.freshSky} 100%)`,
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           padding: "60px",
-          color: "#bee9e8",
+          color: palette.frozenWater,
           fontFamily: "sans-serif",
           position: "relative",
         }}
@@ -55,8 +58,7 @@ export default async function Image({ params }: Props) {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage:
-              "radial-gradient(circle, rgba(190, 233, 232, 0.1) 2px, transparent 2px)",
+            backgroundImage: `radial-gradient(circle, ${rgba("frozenWater", 0.1)} 2px, transparent 2px)`,
             backgroundSize: "40px 40px",
           }}
         />
@@ -82,7 +84,7 @@ export default async function Image({ params }: Props) {
             <div
               style={{
                 fontSize: 24,
-                color: "#cae9ff",
+                color: palette.paleSky,
                 letterSpacing: "0.1em",
                 fontWeight: 600,
               }}
@@ -92,8 +94,8 @@ export default async function Image({ params }: Props) {
             <div
               style={{
                 fontSize: 20,
-                color: "rgba(190, 233, 232, 0.6)",
-                backgroundColor: "rgba(27, 73, 101, 0.4)",
+                color: `${rgba("frozenWater", 0.6)}`,
+                backgroundColor: `${rgba("yaleBlue", 0.4)}`,
                 padding: "8px 20px",
                 borderRadius: "6px",
               }}
@@ -116,7 +118,7 @@ export default async function Image({ params }: Props) {
                 fontWeight: 900,
                 lineHeight: 1.05,
                 letterSpacing: "-0.02em",
-                textShadow: "3px 3px 0px rgba(27, 73, 101, 0.5)",
+                textShadow: `3px 3px 0px ${rgba("yaleBlue", 0.5)}`,
               }}
             >
               {project.title}
@@ -124,7 +126,7 @@ export default async function Image({ params }: Props) {
             <div
               style={{
                 fontSize: 30,
-                color: "rgba(190, 233, 232, 0.85)",
+                color: `${rgba("frozenWater", 0.85)}`,
                 lineHeight: 1.4,
                 maxHeight: 120,
                 overflow: "hidden",
@@ -147,9 +149,9 @@ export default async function Image({ params }: Props) {
                 key={tag}
                 style={{
                   fontSize: 18,
-                  color: "#bee9e8",
-                  backgroundColor: "rgba(98, 182, 203, 0.2)",
-                  border: "2px solid rgba(98, 182, 203, 0.4)",
+                  color: palette.frozenWater,
+                  backgroundColor: `${rgba("pacificBlue", 0.2)}`,
+                  border: `2px solid ${rgba("pacificBlue", 0.4)}`,
                   padding: "6px 16px",
                   borderRadius: "6px",
                   letterSpacing: "0.05em",
@@ -164,6 +166,6 @@ export default async function Image({ params }: Props) {
     ),
     {
       ...size,
-    }
+    },
   );
 }

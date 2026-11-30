@@ -6,11 +6,11 @@ import {
 } from "@/features/blog/db";
 import { BlogPage } from "@/features/blog/components/BlogPage";
 import type { Metadata } from "next";
-import BlogPageTracker from "@/components/analytics/BlogPageTracker";
+import { PageViewTracker } from "@/features/analytics/components/PageViewTracker";
 
-import "../../blog.css";
-
-const BASE_URL = "https://www.swayam.cyou";
+import { SITE, absoluteUrl } from "@/config/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { articleJsonLd } from "@/lib/seo/jsonLd";
 
 export const revalidate = 300; // 5 minutes
 
@@ -28,37 +28,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const post = await getPostBySlug(slug);
     if (!post) {
-      return { title: "Post Not Found | Swayam" };
+      return { title: "Post Not Found" };
     }
 
-    const title = post.seoTitle || `${post.BLOG_TITLE} | Swayam`;
+    const title = post.seoTitle || `${post.BLOG_TITLE} | ${SITE.name}`;
     const description = post.seoDescription || post.SUBTITLE;
-    const ogImage = post.ogImage ?? null;
 
     return {
-      title,
+      title: { absolute: title },
       description,
       openGraph: {
         type: "article",
         title,
         description,
-        url: `${BASE_URL}/blog/${slug}`,
-        siteName: "Swayam",
-        images: ogImage ? [{ url: ogImage }] : [],
+        url: absoluteUrl(`/blog/${slug}`),
+        siteName: SITE.name,
+        publishedTime: post.publishedAt,
+        modifiedTime: post.updatedAt,
       },
       twitter: {
         card: "summary_large_image",
         title,
         description,
-        creator: "@SPrajapat16530",
-        images: ogImage ? [ogImage] : [],
+        creator: SITE.twitterHandle,
       },
       alternates: {
-        canonical: `${BASE_URL}/blog/${slug}`,
+        canonical: absoluteUrl(`/blog/${slug}`),
       },
     };
   } catch {
-    return { title: "Post Not Found | Swayam" };
+    return { title: "Post Not Found" };
   }
 }
 
@@ -77,33 +76,19 @@ export default async function BlogPostPage({ params }: Props) {
     series = await getPostsBySeriesSlug(post.seriesSlug);
   }
 
-  // JSON-LD for general-audience articles — Article type
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.BLOG_TITLE,
-    description: post.SUBTITLE,
-    author: {
-      "@type": "Person",
-      name: "Swayam Prajapat",
-      url: BASE_URL,
-    },
-    publisher: {
-      "@type": "Person",
-      name: "Swayam Prajapat",
-      url: BASE_URL,
-    },
-    datePublished: post.date,
-    url: `${BASE_URL}/blog/${slug}`,
-    mainEntityOfPage: `${BASE_URL}/blog/${slug}`,
-  };
 
   return (
     <>
-      <BlogPageTracker slug={slug} title={post.BLOG_TITLE} seriesSlug={post.seriesSlug} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      <PageViewTracker slug={slug} title={post.BLOG_TITLE} category="blog_post" listName={post.seriesSlug} />
+      <JsonLd
+        data={articleJsonLd({
+          title: post.BLOG_TITLE,
+          description: post.SUBTITLE,
+          path: `/blog/${slug}`,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          image: absoluteUrl(`/blog/${slug}/opengraph-image`),
+        })}
       />
       <BlogPage post={post} series={series} />
     </>

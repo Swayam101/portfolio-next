@@ -1,0 +1,53 @@
+# Category: deep-currents. Has a custom ogImage (set in metadata) — the social card uses it.
+# Five sections to show the sticky contents menu tracking the active section.
+BLOG_TITLE: "The Hidden Cost of Convenience"
+KICKER: "Deep Currents · Essay"
+SUBTITLE: "One-click everything is wonderful. Here's what we quietly trade for it."
+CLOSING_QUOTE: "The easiest path is rarely the one with the best view."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "Frictionless by design"
+      DROP_CAP: true
+      CONTENT: |
+        Modern apps remove every speed bump. Saved cards, autoplay, infinite scroll — each one is a small gift of time.
+
+        But friction was also where we used to pause and decide.
+      COMPONENTS: []
+  - SECTION:
+      NUM: "II"
+      TITLE: "Data as payment"
+      CONTENT: |
+        When a service is free, the bill arrives in another currency: attention, habits, and data about both.
+      COMPONENTS:
+        - type: "STAT_STRIP"
+          STATS:
+            - NUM: "6h+"
+              LABEL: "Daily screen time"
+            - NUM: "150"
+              LABEL: "Phone pickups a day"
+            - NUM: "70%"
+              LABEL: "Apps sharing data"
+  - SECTION:
+      NUM: "III"
+      TITLE: "Lock-in"
+      CONTENT: |
+        Convenience compounds. The more you rely on one ecosystem, the costlier it becomes to leave — that's not an accident.
+      COMPONENTS:
+        - type: "PULL_QUOTE"
+          TEXT: "The door is always open. It just gets heavier every year."
+  - SECTION:
+      NUM: "IV"
+      TITLE: "Choosing friction"
+      CONTENT: |
+        Sometimes the right move is to add a little friction back: turn off autoplay, pay for the tool, keep your own copy.
+      COMPONENTS: []
+  - SECTION:
+      NUM: "V"
+      TITLE: "A balanced diet"
+      CONTENT: |
+        None of this means rejecting convenience. It means noticing the trade, and making it on purpose.
+      COMPONENTS:
+        - type: "CALLOUT"
+          STYLE: "gold"
+          TEXT: "Try one week with autoplay off everywhere. Notice what you *choose* to watch."

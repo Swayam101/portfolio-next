@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────
-//  Blog Schema Types — mirrors BLOG_SCHEMA.md
+//  Blog Schema Types
 // ─────────────────────────────────────────────
 
 export interface StatItem {
@@ -14,12 +14,19 @@ export interface GridItem {
   BODY: string;
 }
 
+export type ImageAspect = "hero" | "wide" | "square";
+export type ImagePlacement = "after_intro" | "after_first_para" | "end_of_section";
+export type CalloutStyle = "gold" | "red";
+
+/** Reading languages a post can be stored in. */
+export type BlogLanguage = "en" | "hi" | "hinglish";
+
 export interface ImageComponent {
   type: "IMAGE";
   TITLE: string;
   DESCRIPTION: string;
-  ASPECT: "hero" | "wide" | "square";
-  PLACEMENT: "after_intro" | "after_first_para" | "end_of_section";
+  ASPECT: ImageAspect;
+  PLACEMENT: ImagePlacement;
   /** Optional resolved URL — populate after image gen */
   SRC?: string;
 }
@@ -36,7 +43,7 @@ export interface GridComponent {
 
 export interface CalloutComponent {
   type: "CALLOUT";
-  STYLE: "gold" | "red";
+  STYLE: CalloutStyle;
   TEXT: string;
 }
 
@@ -96,8 +103,8 @@ export interface BlogMetadata {
   ogImage?: string;
 }
 
-/** MongoDB document — slug + raw YAML string + metadata + series */
-export interface YamlBlogPost {
+/** MongoDB document — slug + raw YAML strings + metadata + series */
+export interface YamlBlogPost extends BlogMetadata {
   slug: string;
   yaml: string;
   yamlHindi?: string;
@@ -105,13 +112,6 @@ export interface YamlBlogPost {
   seriesSlug?: string;
   seriesDescription?: string;
   active: boolean;
-  tags?: string;
-  readTime?: string;
-  date?: string;
-  category?: BlogCategory;
-  seoTitle?: string;
-  seoDescription?: string;
-  ogImage?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -124,6 +124,10 @@ export type BlogPostWithSlug = BlogPost &
     seriesDescription?: string;
     parsedHindi?: BlogPost;
     parsedHinglish?: BlogPost;
+    /** ISO timestamp the post was first saved. */
+    publishedAt?: string;
+    /** ISO timestamp of the last save. */
+    updatedAt?: string;
   };
 
 /** A group of posts belonging to the same series */

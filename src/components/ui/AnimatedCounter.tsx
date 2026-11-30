@@ -1,6 +1,8 @@
+"use client";
+
 import { useState,useRef,useEffect } from "react";
 
-const AnimatedCounter=({ target, trigger }: { target: number; trigger: boolean }) =>{
+export const AnimatedCounter=({ target, trigger }: { target: number; trigger: boolean }) =>{
     const [val, setVal] = useState(0);
     const raf = useRef<number | null>(null);
     const start = useRef<number | null>(null);
@@ -21,5 +23,3 @@ const AnimatedCounter=({ target, trigger }: { target: number; trigger: boolean }
   
     return <span>{String(val).padStart(2, "0")}</span>;
   }
-
-  export default AnimatedCounter

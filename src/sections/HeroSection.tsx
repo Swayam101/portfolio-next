@@ -1,11 +1,14 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap } from "gsap";
-import HeroBackground from "../components/hero-section/HeroBackground";
-import LettersFadeIn from "../components/ui/LettersFadeIn";
-import GoDownBtn from "../components/ui/GoDownBtn";
+import { HeroBackground } from "@/components/hero/HeroBackground";
+import { LettersFadeIn } from "@/components/ui/LettersFadeIn";
+import { GoDownBtn } from "@/components/ui/GoDownBtn";
+import { SITE } from "@/config/site";
+import { gsap } from "@/lib/gsap";
 
-const HeroSection: React.FC = () => {
+export const HeroSection: React.FC = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const astronautRef = useRef<HTMLDivElement>(null);
@@ -40,11 +43,11 @@ const HeroSection: React.FC = () => {
       overlay,
       {
         opacity: 0,
-        backgroundColor: "rgba(27, 73, 101, 0)",
+        backgroundColor: "rgba(var(--yale-blue-rgb), 0)",
       },
       {
         opacity: 1,
-        backgroundColor: "rgba(27, 73, 101, 0.6)",
+        backgroundColor: "rgba(var(--yale-blue-rgb), 0.6)",
         duration: 0.2,
         ease: "none",
       },
@@ -81,7 +84,7 @@ const HeroSection: React.FC = () => {
       >
         <Image
           src="/astronaut.webp"
-          alt="Swayam Prajapat — Full-stack developer portfolio hero illustration"
+          alt={`${SITE.authorName} — Full-stack developer portfolio hero illustration`}
           fill
           sizes="(max-width: 768px) 80vw, 50vw"
           className="object-contain"
@@ -96,6 +99,14 @@ const HeroSection: React.FC = () => {
         className="relative z-10 text-[3.5rem] md:text-[4.2rem] font-bold text-[var(--yale-blue)] flex flex-col sm:flex-row items-center justify-center gap-[0px] sm:gap-8"
       />
 
+      {/* Keyword-bearing subline (the H1 above is pure attitude) */}
+      <p
+        className="relative z-10 mt-5 max-w-xl text-center sn-pro text-base sm:text-xl text-[rgba(var(--yale-blue-rgb),0.8)] anim-rise-in"
+        style={{ animationDelay: "1.1s" }}
+      >
+        {SITE.tagline}
+      </p>
+
       <GoDownBtn variant="dark" scrollTo="#about" className="absolute bottom-30 right-20 z-10" />
 
       {/* Scroll-triggered overlay: light when top exits, dark when fully out */}
@@ -107,5 +118,3 @@ const HeroSection: React.FC = () => {
     </div>
   );
 };
-
-export default HeroSection;

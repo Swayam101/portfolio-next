@@ -1,0 +1,117 @@
+# Kitchen-sink post: every component, every image placement/aspect, inline markdown,
+# drop cap, a hand-written SIDEBAR_TOC, closing quote. Category: anatomy.
+BLOG_TITLE: "The Anatomy of a Web Request"
+KICKER: "Anatomy · Networking"
+SUBTITLE: "What actually happens in the 300 milliseconds between pressing Enter and seeing a page."
+CLOSING_QUOTE: "Every click is a tiny relay race, run at the speed of light."
+SIDEBAR_TOC:
+  - NUM: "I"
+    TITLE: "You press Enter"
+  - NUM: "II"
+    TITLE: "Finding the server"
+  - NUM: "III"
+    TITLE: "The handshake"
+  - NUM: "IV"
+    TITLE: "The response"
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "You press Enter"
+      DROP_CAP: true
+      CONTENT: |
+        You type an address and hit **Enter**. It feels instant, but your browser has just kicked off one of the most *coordinated* sequences in modern computing — dozens of machines, on several continents, agreeing on what you asked for.
+
+        The browser first checks whether it already knows the answer. A cached page, a remembered address, a preloaded font: the fastest request is the one that never leaves your laptop. Developers poke at this with tools like `fetch()` and the Network tab in DevTools.
+
+        Fun fact: writing `<html>` here shows up as text, not markup — the renderer escapes everything except a few inline styles. Read more on [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview), or browse [the rest of this blog](/blog).
+      COMPONENTS:
+        - type: "IMAGE"
+          TITLE: "A request leaves the machine"
+          DESCRIPTION: "Retro computer illustration"
+          ASPECT: "hero"
+          PLACEMENT: "after_intro"
+          SRC: "{{img:computer}}"
+        - type: "STAT_STRIP"
+          STATS:
+            - NUM: "~300ms"
+              LABEL: "Typical page request"
+            - NUM: "4"
+              LABEL: "Round trips before data"
+            - NUM: "13"
+              LABEL: "Root DNS server clusters"
+            - NUM: "1.5KB"
+              LABEL: "Common packet size"
+  - SECTION:
+      NUM: "II"
+      TITLE: "Finding the server"
+      CONTENT: |
+        Names are for humans; machines need numbers. The **Domain Name System** turns `example.com` into an IP address by asking a chain of servers, each one a little more specific than the last.
+
+        Most of the time the answer is already cached by your router or your internet provider, which is why DNS rarely feels slow — until it breaks, and then *nothing* works.
+      COMPONENTS:
+        - type: "IMAGE"
+          TITLE: "Signals bounce between machines"
+          DESCRIPTION: "Satellite illustration"
+          ASPECT: "square"
+          PLACEMENT: "after_first_para"
+          SRC: "{{img:satellite}}"
+        - type: "CALLOUT"
+          STYLE: "gold"
+          TEXT: "**Tip:** if a site loads on your phone's data but not on Wi-Fi, the culprit is very often a stale DNS cache."
+        - type: "GRID"
+          ITEMS:
+            - NUM: "01"
+              LABEL: "Resolver"
+              TITLE: "Your provider's helper"
+              BODY: "Does the legwork and caches the answer for everyone nearby."
+            - NUM: "02"
+              LABEL: "Root"
+              TITLE: "The top of the tree"
+              BODY: "Knows who is in charge of `.com`, `.org` and friends."
+            - NUM: "03"
+              LABEL: "TLD"
+              TITLE: "The extension's registry"
+              BODY: "Points to the servers responsible for the domain."
+            - NUM: "04"
+              LABEL: "Authoritative"
+              TITLE: "The final word"
+              BODY: "Returns the actual IP address — *the* answer."
+  - SECTION:
+      NUM: "III"
+      TITLE: "The handshake"
+      CONTENT: |
+        Before any page data moves, your browser and the server agree on a secure channel. This is the **TLS handshake**: they swap certificates, pick a cipher and derive shared keys.
+
+        It sounds expensive, and it used to be. Modern protocols cut it down to a single round trip, and repeat visits can skip it almost entirely.
+      COMPONENTS:
+        - type: "PULL_QUOTE"
+          TEXT: "Security on the web is mostly two strangers agreeing on a secret while everyone listens."
+        - type: "CALLOUT"
+          STYLE: "red"
+          TEXT: "Never ignore a certificate warning. It means the handshake could not prove who is on the other end."
+        - type: "GRID"
+          ITEMS:
+            - NUM: "★"
+              LABEL: "Single card"
+              TITLE: "One-item grids span the full width"
+              BODY: "Handy for a single highlighted definition."
+  - SECTION:
+      NUM: "IV"
+      TITLE: "The response"
+      CONTENT: |
+        Finally the server answers with HTML, then the browser discovers CSS, scripts and images and fetches those too — often over the same connection.
+
+        The page you see is the end of a relay race. Each runner only knows the next hand-off, yet the whole thing finishes in well under a second.
+      COMPONENTS:
+        - type: "IMAGE"
+          TITLE: "Remote image (Cloudinary URL)"
+          DESCRIPTION: "Project screenshot served from an external host"
+          ASPECT: "wide"
+          PLACEMENT: "end_of_section"
+          SRC: "https://res.cloudinary.com/dqlcat7kj/image/upload/v1773778231/fetchmate_vo1ea2.webp"
+        - type: "STAT_STRIP"
+          STATS:
+            - NUM: "1"
+              LABEL: "HTML document"
+            - NUM: "40+"
+              LABEL: "Follow-up requests"

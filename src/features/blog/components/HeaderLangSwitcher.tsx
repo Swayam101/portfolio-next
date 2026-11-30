@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import type { BlogLanguage } from "@/features/blog/types";
 
 const LANG_LABELS: Record<string, { short: string; long: string }> = {
     en: { short: "EN", long: "English" },
@@ -9,10 +10,10 @@ const LANG_LABELS: Record<string, { short: string; long: string }> = {
 };
 
 interface Props {
-    current: "en" | "hi" | "hinglish";
+    current: BlogLanguage;
     hasHindi: boolean;
     hasHinglish: boolean;
-    onSelect: (lang: "en" | "hi" | "hinglish") => void;
+    onSelect: (lang: BlogLanguage) => void;
     onOpenModal: () => void;
 }
 
@@ -46,7 +47,7 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
           from { opacity: 0; transform: translateY(-6px) scale(0.97); }
           to   { opacity: 1; transform: translateY(0)  scale(1); }
         }
-        .hlang-item:hover { background: rgba(91,191,191,0.1) !important; color: #8dd9d9 !important; }
+        .hlang-item:hover { background: rgba(var(--teal-rgb),0.1) !important; color: var(--teal-light) !important; }
       `}</style>
 
             {/* Pill trigger */}
@@ -60,22 +61,22 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                     gap: "6px",
                     padding: "5px 12px 5px 9px",
                     borderRadius: "999px",
-                    background: open ? "rgba(91,191,191,0.16)" : "rgba(91,191,191,0.08)",
-                    border: `1px solid ${open ? "rgba(91,191,191,0.4)" : "rgba(91,191,191,0.18)"}`,
+                    background: open ? "rgba(var(--teal-rgb),0.16)" : "rgba(var(--teal-rgb),0.08)",
+                    border: `1px solid ${open ? "rgba(var(--teal-rgb),0.4)" : "rgba(var(--teal-rgb),0.18)"}`,
                     cursor: "pointer",
                     transition: "background 0.15s, border-color 0.15s",
-                    color: open ? "#8dd9d9" : "#5bbfbf",
+                    color: open ? "var(--teal-light)" : "var(--teal)",
                 }}
                 onMouseEnter={e => {
                     if (!open) {
-                        (e.currentTarget as HTMLButtonElement).style.background = "rgba(91,191,191,0.13)";
-                        (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(91,191,191,0.3)";
+                        (e.currentTarget as HTMLButtonElement).style.background = "rgba(var(--teal-rgb),0.13)";
+                        (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(var(--teal-rgb),0.3)";
                     }
                 }}
                 onMouseLeave={e => {
                     if (!open) {
-                        (e.currentTarget as HTMLButtonElement).style.background = "rgba(91,191,191,0.08)";
-                        (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(91,191,191,0.18)";
+                        (e.currentTarget as HTMLButtonElement).style.background = "rgba(var(--teal-rgb),0.08)";
+                        (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(var(--teal-rgb),0.18)";
                     }
                 }}
             >
@@ -113,8 +114,8 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                         position: "absolute",
                         top: "calc(100% + 8px)",
                         right: 0,
-                        background: "#0e1f2a",
-                        border: "1px solid rgba(91,191,191,0.22)",
+                        background: "var(--ink-overlay)",
+                        border: "1px solid rgba(var(--teal-rgb),0.22)",
                         borderRadius: "12px",
                         padding: "6px",
                         minWidth: "148px",
@@ -138,10 +139,10 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                                     width: "100%",
                                     padding: "7px 10px",
                                     borderRadius: "7px",
-                                    background: isActive ? "rgba(91,191,191,0.12)" : "transparent",
+                                    background: isActive ? "rgba(var(--teal-rgb),0.12)" : "transparent",
                                     border: "none",
                                     cursor: "pointer",
-                                    color: isActive ? "#8dd9d9" : "#4a8a8a",
+                                    color: isActive ? "var(--teal-light)" : "var(--teal-muted)",
                                     fontFamily: code === "hi" ? "'Noto Sans Devanagari', serif" : "monospace",
                                     fontSize: "13px",
                                     fontWeight: isActive ? 700 : 500,
@@ -156,8 +157,8 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                                         width: "6px",
                                         height: "6px",
                                         borderRadius: "50%",
-                                        background: "#5bbfbf",
-                                        boxShadow: "0 0 5px rgba(91,191,191,0.5)",
+                                        background: "var(--teal)",
+                                        boxShadow: "0 0 5px rgba(var(--teal-rgb),0.5)",
                                         display: "inline-block",
                                         flexShrink: 0,
                                     }} />
@@ -169,7 +170,7 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                     {/* Divider + open modal link */}
                     <div style={{
                         height: "1px",
-                        background: "rgba(91,191,191,0.1)",
+                        background: "rgba(var(--teal-rgb),0.1)",
                         margin: "5px 4px",
                     }} />
                     <button
@@ -185,7 +186,7 @@ export function HeaderLangSwitcher({ current, hasHindi, hasHinglish, onSelect, o
                             background: "transparent",
                             border: "none",
                             cursor: "pointer",
-                            color: "#2a5a6a",
+                            color: "var(--slate-deep)",
                             fontFamily: "monospace",
                             fontSize: "10px",
                             letterSpacing: "0.1em",

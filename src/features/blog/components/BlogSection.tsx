@@ -1,4 +1,3 @@
-// components/blog/BlogSection.tsx
 import React from "react";
 import type { BlogSection as BlogSectionType, BlogComponent } from "@/features/blog/types";
 import {
@@ -8,24 +7,31 @@ import {
   Callout,
   PullQuote,
 } from "./BlogComponents";
-import { parseInlineMarkdown } from "../inlineMarkdown";
+import { parseInlineMarkdown } from "@/features/blog/inlineMarkdown";
+import { hasRealImageSrc } from "@/features/blog/parseYaml";
 
 interface Props {
   section: BlogSectionType;
   sectionIndex: number;
+  /** Figure number of this section's first image (figures are numbered across the whole post). */
+  firstFigure: number;
 }
 
-export function BlogSection({ section, sectionIndex }: Props) {
-  const s = section.SECTION;
-  const paragraphs = s.CONTENT.split(/\n\n+/).filter(Boolean);
+/** Images without a real SRC are unfinished — never show them to readers. */
+export const isPublishable = (c: BlogComponent) => c.type !== "IMAGE" || hasRealImageSrc(c.SRC);
 
-  const afterIntro = s.COMPONENTS.filter(
+export function BlogSection({ section, sectionIndex, firstFigure }: Props) {
+  const s = section.SECTION;
+  const paragraphs = s.CONTENT.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean);
+  const components = s.COMPONENTS.filter(isPublishable);
+
+  const afterIntro = components.filter(
     (c) => c.type === "IMAGE" && (c as { PLACEMENT: string }).PLACEMENT === "after_intro"
   );
-  const afterFirst = s.COMPONENTS.filter(
+  const afterFirst = components.filter(
     (c) => c.type === "IMAGE" && (c as { PLACEMENT: string }).PLACEMENT === "after_first_para"
   );
-  const rest = s.COMPONENTS.filter(
+  const rest = components.filter(
     (c) =>
       c.type !== "IMAGE" ||
       ((c as { PLACEMENT: string }).PLACEMENT !== "after_intro" &&
@@ -34,7 +40,7 @@ export function BlogSection({ section, sectionIndex }: Props) {
 
   // Assign figure numbers once, in document order, before rendering
   const figureNumbers = new Map<BlogComponent, number>();
-  let n = 0;
+  let n = firstFigure - 1;
   [...afterIntro, ...afterFirst, ...rest]
     .filter((c) => c.type === "IMAGE")
     .forEach((c) => figureNumbers.set(c, ++n));
@@ -69,14 +75,14 @@ export function BlogSection({ section, sectionIndex }: Props) {
     <section id={sectionId} className={isFirst ? "" : "mt-10 sm:mt-14"}>
       {/* Section heading */}
       <div
-        className={`mb-4 sm:mb-5 ${isFirst ? "" : "pt-8 sm:pt-10 border-t border-[#b8dede]"
+        className={`mb-4 sm:mb-5 ${isFirst ? "" : "pt-8 sm:pt-10 border-t border-[var(--rule)]"
           }`}
       >
-        <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#5bbfbf] block mb-[7px]">
+        <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[var(--teal)] block mb-[7px]">
           § {s.NUM}
         </span>
         <h2
-          className="font-serif font-bold text-[#1a2e3b] leading-[1.2] m-0"
+          className="font-serif font-bold text-[var(--ink)] leading-[1.2] m-0"
           style={{ fontSize: "clamp(20px, 3.5vw, 26px)" }}
         >
           {s.TITLE}
@@ -90,7 +96,7 @@ export function BlogSection({ section, sectionIndex }: Props) {
       {paragraphs.map((para, i) => (
         <React.Fragment key={i}>
           <p
-            className={`mb-[1.4em] text-[#2e4a5a] leading-[1.8] ${s.DROP_CAP && i === 0 ? "drop-cap" : ""
+            className={`mb-[1.4em] text-[var(--slate-dark)] leading-[1.8] ${s.DROP_CAP && i === 0 ? "drop-cap" : ""
               }`}
             style={{ fontSize: "clamp(16px, 2.2vw, 18px)" }}
             dangerouslySetInnerHTML={{ __html: parseInlineMarkdown(para) }}

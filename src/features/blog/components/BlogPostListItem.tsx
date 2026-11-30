@@ -23,7 +23,7 @@ export function BlogPostListItem({ post, partLabel, indexWatermark }: Props) {
           className="absolute right-0 top-7 font-serif font-black select-none pointer-events-none leading-none"
           style={{
             fontSize: "clamp(52px, 9vw, 88px)",
-            color: "#e2f3f3",
+            color: "var(--mist-light)",
           }}
           aria-hidden
         >
@@ -31,27 +31,30 @@ export function BlogPostListItem({ post, partLabel, indexWatermark }: Props) {
         </span>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[#8aaab8]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--slate-light)]">
         {partLabel && (
           <>
-            <span className="text-[#5bbfbf]">{partLabel}</span>
-            <span aria-hidden>·</span>
+            <span className="text-[var(--teal)]">{partLabel}</span>
+            {(categoryLabel || post.date || post.readTime) && <span aria-hidden>·</span>}
           </>
         )}
         {categoryLabel && (
           <>
-            <span className="text-[#5bbfbf]">{categoryLabel}</span>
-            <span aria-hidden>·</span>
+            <span className="text-[var(--teal)]">{categoryLabel}</span>
+            {(post.date || post.readTime) && <span aria-hidden>·</span>}
           </>
         )}
-        <span>{post.date ?? "Recent"}</span>
-        <span aria-hidden>·</span>
-        <span>{post.readTime}</span>
+        {[post.date, post.readTime].filter(Boolean).map((meta, i) => (
+          <span key={i} className="flex items-center gap-x-3">
+            {i > 0 && <span aria-hidden>·</span>}
+            {meta}
+          </span>
+        ))}
       </div>
 
       <Link href={`/blog/${post.slug}`} className="block no-underline">
         <h2
-          className="font-serif font-bold text-[#1a2e3b] leading-[1.15] mb-3 group-hover:text-[#2e7a7a] transition-colors duration-200 pr-12"
+          className="font-serif font-bold text-[var(--ink)] leading-[1.15] mb-3 group-hover:text-[var(--teal-dark)] transition-colors duration-200 pr-12"
           style={{ fontSize: "clamp(20px, 3.5vw, 28px)" }}
         >
           {post.BLOG_TITLE}
@@ -59,7 +62,7 @@ export function BlogPostListItem({ post, partLabel, indexWatermark }: Props) {
       </Link>
 
       <p
-        className="font-serif font-light italic text-[#4a6a7a] leading-[1.7] mb-5 max-w-[560px]"
+        className="font-serif font-light italic text-[var(--slate)] leading-[1.7] mb-5 max-w-[560px]"
         style={{ fontSize: "clamp(14px, 2vw, 16px)" }}
       >
         {post.SUBTITLE}
@@ -76,9 +79,9 @@ export function BlogPostListItem({ post, partLabel, indexWatermark }: Props) {
                 key={tag}
                 className="font-mono text-[9px] tracking-[0.18em] uppercase px-2.5 py-1"
                 style={{
-                  color: "#2e7a7a",
-                  background: "rgba(91,191,191,0.1)",
-                  border: "1px solid rgba(91,191,191,0.28)",
+                  color: "var(--teal-dark)",
+                  background: "rgba(var(--teal-rgb),0.1)",
+                  border: "1px solid rgba(var(--teal-rgb),0.28)",
                 }}
               >
                 {tag}
@@ -87,7 +90,7 @@ export function BlogPostListItem({ post, partLabel, indexWatermark }: Props) {
         </div>
         <Link
           href={`/blog/${post.slug}`}
-          className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#5bbfbf] no-underline hover:text-[#1a2e3b] transition-colors duration-150 shrink-0"
+          className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--teal)] no-underline hover:text-[var(--ink)] transition-colors duration-150 shrink-0"
         >
           Read →
         </Link>

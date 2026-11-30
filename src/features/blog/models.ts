@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import type { YamlBlogPost } from "@/features/blog/types";
+import type { YamlBlogPost } from "./types";
 
 const YamlBlogPostSchema = new Schema<YamlBlogPost>(
   {
@@ -24,3 +24,26 @@ const YamlBlogPostSchema = new Schema<YamlBlogPost>(
 export const YamlBlogPostModel =
   mongoose.models.YamlBlogPost ||
   mongoose.model<YamlBlogPost>("YamlBlogPost", YamlBlogPostSchema);
+
+/** Uploaded post images, stored in MongoDB so uploads work on any host (incl. serverless). */
+export interface BlogImageDoc {
+  filename: string;
+  contentType: string;
+  size: number;
+  data: Buffer;
+  createdAt: Date;
+}
+
+const BlogImageSchema = new Schema<BlogImageDoc>(
+  {
+    filename: { type: String, required: true },
+    contentType: { type: String, required: true },
+    size: { type: Number, required: true },
+    data: { type: Buffer, required: true },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
+
+export const BlogImageModel =
+  (mongoose.models.BlogImage as mongoose.Model<BlogImageDoc>) ||
+  mongoose.model<BlogImageDoc>("BlogImage", BlogImageSchema);

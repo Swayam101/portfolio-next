@@ -1,0 +1,27 @@
+# Translated post — English original. Hindi + Hinglish versions live in .hi / .hinglish files.
+# Readers get the language modal on first visit and the header switcher afterwards.
+BLOG_TITLE: "Why Software Breaks (And Why That's Normal)"
+KICKER: "The People Behind · Engineering"
+SUBTITLE: "Bugs aren't a sign of bad engineers. They're a sign of software meeting the real world."
+CLOSING_QUOTE: "Software is never finished — only released."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "The real world is messy"
+      DROP_CAP: true
+      CONTENT: |
+        Every program is written with assumptions: the network is up, the input is sensible, the clock is right. The real world breaks **all** of them, eventually.
+
+        Good engineers don't write code that never fails. They write code that fails *gracefully* — and tells them why.
+      COMPONENTS:
+        - type: "CALLOUT"
+          STYLE: "gold"
+          TEXT: "A bug report is a gift: someone found the edge of your assumptions for you."
+  - SECTION:
+      NUM: "II"
+      TITLE: "Learning from breakage"
+      CONTENT: |
+        The best teams treat outages like science experiments. What happened, why, and what will stop it next time?
+      COMPONENTS:
+        - type: "PULL_QUOTE"
+          TEXT: "Blame the process, not the person."

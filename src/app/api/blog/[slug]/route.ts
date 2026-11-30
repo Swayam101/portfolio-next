@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseBlogYaml } from "@/features/blog/parseYaml";
-import { revalidatePath } from "next/cache";
-import { checkApiKey } from "@/lib/adminAuth";
-import { getRawPost, togglePostActive } from "@/features/blog/db";
+import { revalidateBlog } from "@/features/blog/revalidate";
+import { checkApiKey } from "@/features/admin/apiAuth";
+import { getRawPost, toAdminPost, togglePostActive } from "@/features/blog/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const authError = checkApiKey(_req);
+  const authError = checkApiKey(req);
   if (authError) return authError;
 
   try {
@@ -19,36 +18,8 @@ export async function GET(
     if (!doc) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
-
     try {
-      const post = parseBlogYaml(doc.yaml);
-      
-      let parsedHindi;
-      if (doc.yamlHindi && doc.yamlHindi.trim()) {
-        try { parsedHindi = parseBlogYaml(doc.yamlHindi); } catch {}
-      }
-      
-      let parsedHinglish;
-      if (doc.yamlHinglish && doc.yamlHinglish.trim()) {
-        try { parsedHinglish = parseBlogYaml(doc.yamlHinglish); } catch {}
-      }
-      
-      return NextResponse.json({
-        ...post,
-        slug: doc.slug,
-        seriesSlug: doc.seriesSlug || undefined,
-        seriesDescription: doc.seriesDescription || undefined,
-        parsedHindi,
-        parsedHinglish,
-        active: doc.active,
-        tags: doc.tags,
-        readTime: doc.readTime,
-        date: doc.date,
-        category: doc.category,
-        seoTitle: doc.seoTitle,
-        seoDescription: doc.seoDescription,
-        ogImage: doc.ogImage,
-      });
+      return NextResponse.json(toAdminPost(doc));
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "YAML parse error";
@@ -67,15 +38,15 @@ export async function GET(
 }
 
 export async function PATCH(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const authError = checkApiKey(_req);
+  const authError = checkApiKey(req);
   if (authError) return authError;
 
   try {
-    const body = await _req.json();
+    const body = await req.json();
     const { active } = body;
 
     if (typeof active !== "boolean") {
@@ -90,8 +61,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${slug}`);
+    revalidateBlog(slug);
 
     return NextResponse.json({
       message: active ? "Post activated" : "Post deactivated",

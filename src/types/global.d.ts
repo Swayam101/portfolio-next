@@ -1,12 +1,3 @@
 export {};
 
-declare global {
-  interface Window {
-    gtag?: (...args: any[]) => void;
-  }
-}
-
-declare module '*.css' {
-  const content: any;
-  export default content;
-}
+// Global type augmentations go here (none needed right now).

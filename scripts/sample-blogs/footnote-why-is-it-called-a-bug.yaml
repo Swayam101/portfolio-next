@@ -1,0 +1,15 @@
+# Category: footnotes. Short single-section post.
+BLOG_TITLE: "Why Is It Called a Bug?"
+KICKER: "Footnotes · History"
+SUBTITLE: "A real moth, a logbook, and a word that stuck."
+CLOSING_QUOTE: "First actual case of bug being found."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "The moth in the machine"
+      DROP_CAP: true
+      CONTENT: |
+        In 1947, engineers working on the Harvard Mark II found a moth trapped in a relay. They taped it into the logbook with the note *"First actual case of bug being found."*
+
+        Engineers had called glitches "bugs" for decades already — but the moth made the joke immortal.
+      COMPONENTS: []

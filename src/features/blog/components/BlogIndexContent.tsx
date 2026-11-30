@@ -43,8 +43,8 @@ export function BlogIndexContent({ catalog }: Props) {
             onClick={() => setActiveTab(tab.slug)}
             className={`font-mono text-[10px] sm:text-[11px] tracking-[0.15em] uppercase px-4 py-2 border transition-all duration-150 cursor-pointer ${
               activeTab === tab.slug
-                ? "bg-[#1a2e3b] text-[#d4f0f0] border-[#1a2e3b]"
-                : "bg-transparent text-[#5a7a8a] border-[#c8e8e8] hover:border-[#5bbfbf] hover:text-[#1a2e3b]"
+                ? "bg-[var(--ink)] text-[var(--mist)] border-[var(--ink)]"
+                : "bg-transparent text-[var(--slate-soft)] border-[var(--rule-soft)] hover:border-[var(--teal)] hover:text-[var(--ink)]"
             }`}
           >
             {tab.label}
@@ -56,7 +56,7 @@ export function BlogIndexContent({ catalog }: Props) {
       {isFiltered && (
         <>
           {filteredPosts.length > 0 ? (
-            <div className="divide-y divide-[#c8e8e8]">
+            <div className="divide-y divide-[var(--rule-soft)]">
               {filteredPosts.map((post, index) => (
                 <BlogPostListItem
                   key={post.slug}
@@ -68,7 +68,7 @@ export function BlogIndexContent({ catalog }: Props) {
           ) : (
             <div className="text-center py-20">
               <p
-                className="font-serif italic text-[#6a8a9a]"
+                className="font-serif italic text-[var(--slate-muted)]"
                 style={{ fontSize: "clamp(16px, 2.5vw, 20px)" }}
               >
                 No essays in this category yet.
@@ -84,20 +84,20 @@ export function BlogIndexContent({ catalog }: Props) {
           {/* Series */}
           {catalog.series.map((group) => (
             <section key={group.seriesSlug} className="mb-16 sm:mb-20">
-              <div className="mb-6 pb-5 border-b border-[#c8e8e8]">
-                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#5bbfbf] m-0 mb-2">
+              <div className="mb-6 pb-5 border-b border-[var(--rule-soft)]">
+                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--teal)] m-0 mb-2">
                   Series · {group.posts.length}{" "}
                   {group.posts.length === 1 ? "part" : "parts"}
                 </p>
                 <h2
-                  className="font-serif font-bold text-[#1a2e3b] m-0 mb-2 leading-[1.15]"
+                  className="font-serif font-bold text-[var(--ink)] m-0 mb-2 leading-[1.15]"
                   style={{ fontSize: "clamp(22px, 3.5vw, 30px)" }}
                 >
                   {formatSeriesTitle(group.seriesSlug)}
                 </h2>
                 {group.seriesDescription && (
                   <p
-                    className="font-serif font-light italic text-[#4a6a7a] m-0 leading-[1.7] max-w-[560px]"
+                    className="font-serif font-light italic text-[var(--slate)] m-0 leading-[1.7] max-w-[560px]"
                     style={{ fontSize: "clamp(14px, 2vw, 16px)" }}
                   >
                     {group.seriesDescription}
@@ -105,7 +105,7 @@ export function BlogIndexContent({ catalog }: Props) {
                 )}
               </div>
 
-              <div className="divide-y divide-[#c8e8e8] border-l-2 border-[#5bbfbf]/25 pl-4 sm:pl-5">
+              <div className="divide-y divide-[var(--rule-soft)] border-l-2 border-[var(--teal)]/25 pl-4 sm:pl-5">
                 {group.posts.map((post, index) => (
                   <BlogPostListItem
                     key={post.slug}
@@ -120,20 +120,20 @@ export function BlogIndexContent({ catalog }: Props) {
           {/* Category groups */}
           {catalog.categories.map((group) => (
             <section key={group.category} className="mb-16 sm:mb-20">
-              <div className="mb-6 pb-5 border-b border-[#c8e8e8]">
-                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#5bbfbf] m-0 mb-2">
+              <div className="mb-6 pb-5 border-b border-[var(--rule-soft)]">
+                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--teal)] m-0 mb-2">
                   {group.posts.length}{" "}
                   {group.posts.length === 1 ? "essay" : "essays"}
                 </p>
                 <h2
-                  className="font-serif font-bold text-[#1a2e3b] m-0 leading-[1.15]"
+                  className="font-serif font-bold text-[var(--ink)] m-0 leading-[1.15]"
                   style={{ fontSize: "clamp(22px, 3.5vw, 30px)" }}
                 >
                   {group.label}
                 </h2>
               </div>
 
-              <div className="divide-y divide-[#c8e8e8]">
+              <div className="divide-y divide-[var(--rule-soft)]">
                 {group.posts.map((post, index) => (
                   <BlogPostListItem
                     key={post.slug}
@@ -149,13 +149,13 @@ export function BlogIndexContent({ catalog }: Props) {
           {catalog.standalone.length > 0 && (
             <section className="mb-16 sm:mb-20">
               {catalog.categories.length > 0 && (
-                <div className="mb-6 pb-5 border-b border-[#c8e8e8]">
-                  <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#5bbfbf] m-0 mb-2">
+                <div className="mb-6 pb-5 border-b border-[var(--rule-soft)]">
+                  <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--teal)] m-0 mb-2">
                     {catalog.standalone.length}{" "}
                     {catalog.standalone.length === 1 ? "essay" : "essays"}
                   </p>
                   <h2
-                    className="font-serif font-bold text-[#1a2e3b] m-0 leading-[1.15]"
+                    className="font-serif font-bold text-[var(--ink)] m-0 leading-[1.15]"
                     style={{ fontSize: "clamp(22px, 3.5vw, 30px)" }}
                   >
                     Uncategorized
@@ -163,7 +163,7 @@ export function BlogIndexContent({ catalog }: Props) {
                 </div>
               )}
 
-              <div className="divide-y divide-[#c8e8e8]">
+              <div className="divide-y divide-[var(--rule-soft)]">
                 {catalog.standalone.map((post, index) => (
                   <BlogPostListItem
                     key={post.slug}

@@ -1,36 +1,42 @@
-import dbConnect from "@/lib/db/connect";
+import { cache } from "react";
+import { dbConnect } from "@/lib/db/connect";
 import { YamlBlogPostModel } from "./models";
-import { parseBlogYaml } from "@/features/blog/parseYaml";
+import { hasRealImageSrc, parseBlogYaml } from "./parseYaml";
 import type {
   BlogCatalog,
+  BlogPost,
   BlogCategoryGroup,
   BlogPostWithSlug,
   BlogSeriesGroup,
   YamlBlogPost,
-} from "@/features/blog/types";
-import { BLOG_CATEGORIES } from "@/features/blog/types";
+} from "./types";
+import { BLOG_CATEGORIES } from "./types";
 
-type LeanDoc = Pick<
-  YamlBlogPost,
-  "slug" | "yaml" | "yamlHindi" | "yamlHinglish" | "seriesSlug" | "seriesDescription" | "active" | "createdAt" | "tags" | "readTime" | "date" | "category" | "seoTitle" | "seoDescription" | "ogImage"
->;
+/** Fields read for every post query. `RAW_FIELDS` adds the admin-only ones. */
+const POST_FIELD_LIST = [
+  "slug", "yaml", "yamlHindi", "yamlHinglish", "seriesSlug", "seriesDescription", "createdAt", "updatedAt",
+  "tags", "readTime", "date", "category", "seoTitle", "seoDescription", "ogImage",
+] as const;
+const POST_FIELDS = POST_FIELD_LIST.join(" ");
+const RAW_FIELDS = `${POST_FIELDS} active`;
 
-const POST_FIELDS =
-  "slug yaml yamlHindi yamlHinglish seriesSlug seriesDescription createdAt tags readTime date category seoTitle seoDescription ogImage";
+type LeanDoc = Pick<YamlBlogPost, (typeof POST_FIELD_LIST)[number]>;
+
+/** Parses an optional translation; a broken translation is dropped rather than failing the post. */
+function parseOptional(raw?: string) {
+  if (!raw?.trim()) return undefined;
+  try {
+    return parseBlogYaml(raw);
+  } catch {
+    return undefined;
+  }
+}
 
 function docToPost(doc: LeanDoc): BlogPostWithSlug | null {
   try {
     const post = parseBlogYaml(doc.yaml);
-    
-    let parsedHindi;
-    if (doc.yamlHindi && doc.yamlHindi.trim()) {
-      try { parsedHindi = parseBlogYaml(doc.yamlHindi); } catch {}
-    }
-    
-    let parsedHinglish;
-    if (doc.yamlHinglish && doc.yamlHinglish.trim()) {
-      try { parsedHinglish = parseBlogYaml(doc.yamlHinglish); } catch {}
-    }
+    const parsedHindi = parseOptional(doc.yamlHindi);
+    const parsedHinglish = parseOptional(doc.yamlHinglish);
 
     return {
       ...post,
@@ -46,28 +52,52 @@ function docToPost(doc: LeanDoc): BlogPostWithSlug | null {
       seoTitle: doc.seoTitle,
       seoDescription: doc.seoDescription,
       ogImage: doc.ogImage,
+      publishedAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+      updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : undefined,
     };
   } catch {
     return null;
   }
 }
 
+/** List views only need the card fields — never ship full post bodies to the client. */
+function summarize(post: BlogPostWithSlug): BlogPostWithSlug {
+  return { ...post, SECTIONS: [], SIDEBAR_TOC: [], CLOSING_QUOTE: "", parsedHindi: undefined, parsedHinglish: undefined };
+}
+
+/** Removes unfinished images (no real SRC) so their drafts/prompts never reach readers. */
+function withoutUnpublished(post: BlogPost): BlogPost {
+  return {
+    ...post,
+    SECTIONS: post.SECTIONS.map(({ SECTION }) => ({
+      SECTION: { ...SECTION, COMPONENTS: SECTION.COMPONENTS.filter((c) => c.type !== "IMAGE" || hasRealImageSrc(c.SRC)) },
+    })),
+  };
+}
+
+function toPublicPost(post: BlogPostWithSlug): BlogPostWithSlug {
+  return {
+    ...post,
+    ...withoutUnpublished(post),
+    parsedHindi: post.parsedHindi && withoutUnpublished(post.parsedHindi),
+    parsedHinglish: post.parsedHinglish && withoutUnpublished(post.parsedHinglish),
+  };
+}
+
 function buildCatalog(docs: LeanDoc[]): BlogCatalog {
-  const createdAtBySlug = new Map(docs.map((d) => [d.slug, d.createdAt]));
-  const sortPosts = (posts: BlogPostWithSlug[]) =>
-    [...posts].sort(
-      (a, b) =>
-        (createdAtBySlug.get(a.slug) ?? new Date(0)).getTime() -
-        (createdAtBySlug.get(b.slug) ?? new Date(0)).getTime()
-    );
+  const time = (p: BlogPostWithSlug) => (p.publishedAt ? Date.parse(p.publishedAt) : 0);
+  /** Series read in order (oldest first); everything else shows newest first. */
+  const oldestFirst = (posts: BlogPostWithSlug[]) => [...posts].sort((a, b) => time(a) - time(b));
+  const newestFirst = (posts: BlogPostWithSlug[]) => [...posts].sort((a, b) => time(b) - time(a));
 
   const seriesMap = new Map<string, BlogSeriesGroup>();
   const categoryMap = new Map<string, BlogCategoryGroup>();
   const uncategorized: BlogPostWithSlug[] = [];
 
   for (const doc of docs) {
-    const post = docToPost(doc);
-    if (!post) continue;
+    const parsed = docToPost(doc);
+    if (!parsed) continue;
+    const post = summarize(parsed);
 
     const seriesSlug = post.seriesSlug?.trim();
     if (seriesSlug) {
@@ -102,9 +132,9 @@ function buildCatalog(docs: LeanDoc[]): BlogCatalog {
   }
 
   return {
-    series: Array.from(seriesMap.values()).map((g) => ({ ...g, posts: sortPosts(g.posts) })),
-    categories: Array.from(categoryMap.values()).map((g) => ({ ...g, posts: sortPosts(g.posts) })),
-    standalone: sortPosts(uncategorized),
+    series: Array.from(seriesMap.values()).map((g) => ({ ...g, posts: oldestFirst(g.posts) })),
+    categories: Array.from(categoryMap.values()).map((g) => ({ ...g, posts: newestFirst(g.posts) })),
+    standalone: newestFirst(uncategorized),
   };
 }
 
@@ -116,13 +146,28 @@ export async function getPostSlugs(): Promise<string[]> {
   return docs.map((d) => d.slug);
 }
 
-export async function getPostBySlug(slug: string): Promise<BlogPostWithSlug | null> {
+/** Cached per request, so metadata, OG image and page share one query. */
+export const getPostBySlug = cache(async (slug: string): Promise<BlogPostWithSlug | null> => {
   await dbConnect();
   const realSlug = slug.replace(/\.yaml$/, "");
-  const doc = await YamlBlogPostModel.findOne(
-    { slug: realSlug, active: true },
-    POST_FIELDS
-  ).lean();
+  const doc = await YamlBlogPostModel.findOne({ slug: realSlug, active: true }, POST_FIELDS).lean<LeanDoc>();
+  const post = doc ? docToPost(doc) : null;
+  return post && toPublicPost(post);
+});
+
+/** Active post slugs with their last-modified time — for the sitemap. */
+export async function getSitemapPosts(): Promise<{ slug: string; updatedAt: Date }[]> {
+  await dbConnect();
+  const docs = await YamlBlogPostModel.find({ active: true }, { slug: 1, updatedAt: 1 }).lean<{ slug: string; updatedAt: Date }[]>();
+  return docs.map((d) => ({ slug: d.slug, updatedAt: d.updatedAt }));
+}
+
+/** Newest active post, or null when there are none. */
+export async function getLatestPost(): Promise<BlogPostWithSlug | null> {
+  await dbConnect();
+  const doc = await YamlBlogPostModel.findOne({ active: true }, POST_FIELDS)
+    .sort({ createdAt: -1 })
+    .lean<LeanDoc>();
   return doc ? docToPost(doc) : null;
 }
 
@@ -147,7 +192,10 @@ export async function getPostsBySeriesSlug(
 
   if (docs.length === 0) return null;
 
-  const posts = docs.map(docToPost).filter((p): p is BlogPostWithSlug => p !== null);
+  const posts = docs
+    .map(docToPost)
+    .filter((p): p is BlogPostWithSlug => p !== null)
+    .map(summarize);
   if (posts.length === 0) return null;
 
   return {
@@ -219,73 +267,70 @@ export async function listPostsForAdmin(
   return { total, page, limit, ...catalog };
 }
 
+/** Thrown when saving would overwrite a different post that already uses the slug. */
+export class SlugConflictError extends Error {}
+
+/** Fields written by `upsertPost`. `""` clears an optional field; `undefined` leaves it untouched. */
+export interface PostInput {
+  yaml: string;
+  yamlHindi?: string;
+  yamlHinglish?: string;
+  seriesSlug?: string;
+  seriesDescription?: string;
+  tags?: string;
+  readTime?: string;
+  date?: string;
+  category?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImage?: string;
+  active?: boolean;
+}
+
+/**
+ * Creates or updates a post.
+ * - `originalSlug` set → update that post (renaming it to `slug` if different).
+ * - `originalSlug` unset → create; fails if `slug` is taken.
+ * Throws `SlugConflictError` instead of silently overwriting another post.
+ */
 export async function upsertPost(
   originalSlug: string | undefined,
   slug: string,
-  yaml: string,
-  yamlHindi: string | undefined,
-  yamlHinglish: string | undefined,
-  metadata: Record<string, string | undefined>
-): Promise<{ slug: string }> {
+  input: PostInput
+): Promise<{ slug: string; created: boolean }> {
   await dbConnect();
 
-  const setFields: Record<string, string> = { slug, yaml };
-  const unsetFields: Record<string, "" > = {};
+  const renaming = !!originalSlug && originalSlug !== slug;
+  if (!originalSlug || renaming) {
+    const taken = await YamlBlogPostModel.exists({ slug });
+    if (taken) throw new SlugConflictError(`The slug "${slug}" is already used by another post.`);
+  }
 
-  if (yamlHindi && yamlHindi.trim()) setFields.yamlHindi = yamlHindi;
-  else unsetFields.yamlHindi = "";
-
-  if (yamlHinglish && yamlHinglish.trim()) setFields.yamlHinglish = yamlHinglish;
-  else unsetFields.yamlHinglish = "";
-
-  for (const [key, value] of Object.entries(metadata)) {
+  const set: Record<string, unknown> = { slug };
+  const unset: Record<string, ""> = {};
+  for (const [key, value] of Object.entries(input)) {
     if (value === undefined) continue;
-    if (value === "") {
-      unsetFields[key] = "";
-    } else {
-      setFields[key] = value;
+    if (typeof value === "string" && value.trim() === "" && key !== "yaml") unset[key] = "";
+    else set[key] = typeof value === "string" && !key.startsWith("yaml") ? value.trim() : value;
+  }
+
+  const update: Record<string, unknown> = { $set: set };
+  if (Object.keys(unset).length) update.$unset = unset;
+  if (set.active === undefined) update.$setOnInsert = { active: true };
+
+  if (originalSlug) {
+    const doc = await YamlBlogPostModel.findOneAndUpdate({ slug: originalSlug }, update, { returnDocument: "after" });
+    if (doc) return { slug: doc.slug, created: false };
+    // The original was deleted meanwhile — fall through and create it.
+  }
+  try {
+    const doc = await YamlBlogPostModel.findOneAndUpdate({ slug }, update, { upsert: true, returnDocument: "after" });
+    return { slug: doc.slug, created: true };
+  } catch (error) {
+    if ((error as { code?: number }).code === 11000) {
+      throw new SlugConflictError(`The slug "${slug}" is already used by another post.`);
     }
-  }
-
-  const ops: Record<string, unknown> = {
-    $set: setFields,
-    $setOnInsert: { active: true },
-  };
-  if (Object.keys(unsetFields).length > 0) {
-    ops.$unset = unsetFields;
-  }
-
-  const result = await YamlBlogPostModel.findOneAndUpdate(
-    { slug: originalSlug || slug },
-    ops,
-    { upsert: true, new: true }
-  );
-
-  return { slug: result.slug };
-}
-
-export async function getExistingSeriesSlug(
-  slug: string
-): Promise<string | undefined> {
-  await dbConnect();
-  const doc = await YamlBlogPostModel.findOne({ slug }, { seriesSlug: 1 }).lean();
-  return doc?.seriesSlug || undefined;
-}
-
-export async function cleanupOrphanedSeries(
-  oldSeriesSlug: string,
-  excludeSlug: string
-): Promise<void> {
-  await dbConnect();
-  const remaining = await YamlBlogPostModel.countDocuments({
-    seriesSlug: oldSeriesSlug,
-    slug: { $ne: excludeSlug },
-  });
-  if (remaining === 0) {
-    await YamlBlogPostModel.updateMany(
-      { seriesSlug: oldSeriesSlug, slug: { $ne: excludeSlug } },
-      { $unset: { seriesSlug: "", seriesDescription: "" } }
-    );
+    throw error;
   }
 }
 
@@ -297,16 +342,72 @@ export async function togglePostActive(
   const doc = await YamlBlogPostModel.findOneAndUpdate(
     { slug },
     { active },
-    { new: true }
+    { returnDocument: "after" }
   );
   return !!doc;
 }
 
-export async function getRawPost(slug: string) {
+/** Raw stored document (any `active` state) — for the admin editor. */
+export async function getRawPost(slug: string): Promise<YamlBlogPost | null> {
   await dbConnect();
-  return YamlBlogPostModel.findOne({ slug })
-    .select(
-      "slug yaml yamlHindi yamlHinglish seriesSlug seriesDescription active createdAt updatedAt tags readTime date category seoTitle seoDescription ogImage"
-    )
+  return YamlBlogPostModel.findOne({ slug }).select(RAW_FIELDS).lean<YamlBlogPost>();
+}
+
+/**
+ * Parsed post plus its `active` flag — for the admin API.
+ * Throws if the stored English YAML cannot be parsed.
+ */
+export function toAdminPost(doc: YamlBlogPost): BlogPostWithSlug & { active: boolean } {
+  parseBlogYaml(doc.yaml); // surface the parse error to the caller
+  return { ...docToPost(doc)!, active: doc.active };
+}
+
+export interface SeriesSummary {
+  seriesSlug: string;
+  seriesDescription: string;
+  postCount: number;
+  unparseableCount: number;
+  posts: { slug: string; BLOG_TITLE: string }[];
+}
+
+/** All series of active posts, newest series first, posts oldest first. */
+export async function listSeriesSummaries(): Promise<SeriesSummary[]> {
+  await dbConnect();
+  const docs = await YamlBlogPostModel.find(
+    { active: true, seriesSlug: { $exists: true, $ne: "" } },
+    "slug yaml seriesSlug seriesDescription createdAt"
+  )
+    .sort({ createdAt: 1 })
     .lean();
+
+  const groups = new Map<string, SeriesSummary>();
+  const newest = new Map<string, number>();
+  for (const doc of docs) {
+    const key = doc.seriesSlug!;
+    const group =
+      groups.get(key) ??
+      groups
+        .set(key, {
+          seriesSlug: key,
+          seriesDescription: doc.seriesDescription || "",
+          postCount: 0,
+          unparseableCount: 0,
+          posts: [],
+        })
+        .get(key)!;
+    if (!group.seriesDescription && doc.seriesDescription) {
+      group.seriesDescription = doc.seriesDescription;
+    }
+    try {
+      group.posts.push({ slug: doc.slug, BLOG_TITLE: parseBlogYaml(doc.yaml).BLOG_TITLE });
+      group.postCount++;
+      newest.set(key, Math.max(newest.get(key) ?? 0, new Date(doc.createdAt).getTime()));
+    } catch {
+      group.unparseableCount++;
+    }
+  }
+
+  return Array.from(groups.values()).sort(
+    (a, b) => (newest.get(b.seriesSlug) ?? 0) - (newest.get(a.seriesSlug) ?? 0)
+  );
 }

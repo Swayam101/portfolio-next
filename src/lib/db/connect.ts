@@ -18,7 +18,7 @@ declare global {
 const cached: MongooseCache =
   global.mongoose ?? (global.mongoose = { conn: null, promise: null });
 
-async function dbConnect() {
+export async function dbConnect() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
@@ -27,5 +27,3 @@ async function dbConnect() {
   cached.conn = await cached.promise;
   return cached.conn;
 }
-
-export default dbConnect;

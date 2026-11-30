@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
+import { palette, rgba } from "@/config/theme";
+import { SITE } from "@/config/site";
 
 // Image metadata
-export const alt = "Swayam Prajapat — Full-Stack Developer Portfolio";
+export const alt = `${SITE.authorName} — ${SITE.role} in ${SITE.location.city}`;
 export const size = {
   width: 1200,
   height: 630,
@@ -16,14 +18,14 @@ export default async function Image() {
       <div
         style={{
           fontSize: 128,
-          background: "linear-gradient(135deg, #1b4965 0%, #62b6cb 100%)",
+          background: `linear-gradient(135deg, ${palette.yaleBlue} 0%, ${palette.pacificBlue} 100%)`,
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          color: "#bee9e8",
+          color: palette.frozenWater,
           fontFamily: "sans-serif",
           padding: "60px",
           position: "relative",
@@ -35,7 +37,7 @@ export default async function Image() {
             position: "absolute",
             inset: 0,
             backgroundImage:
-              "radial-gradient(circle, rgba(190, 233, 232, 0.1) 2px, transparent 2px)",
+              `radial-gradient(circle, ${rgba("frozenWater", 0.1)} 2px, transparent 2px)`,
             backgroundSize: "40px 40px",
           }}
         />
@@ -57,7 +59,7 @@ export default async function Image() {
               fontWeight: 900,
               letterSpacing: "-0.02em",
               marginBottom: 20,
-              textShadow: "2px 2px 0px rgba(27, 73, 101, 0.5)",
+              textShadow: `2px 2px 0px ${rgba("yaleBlue", 0.5)}`,
             }}
           >
             SWAYAM
@@ -66,23 +68,23 @@ export default async function Image() {
             style={{
               fontSize: 36,
               fontWeight: 400,
-              color: "#cae9ff",
+              color: palette.paleSky,
               letterSpacing: "0.05em",
               marginBottom: 30,
             }}
           >
-            Full-Stack Developer
+            Website & App Developer · Indore
           </div>
           <div
             style={{
               fontSize: 24,
               fontWeight: 300,
-              color: "rgba(190, 233, 232, 0.8)",
+              color: `${rgba("frozenWater", 0.8)}`,
               maxWidth: 800,
               lineHeight: 1.4,
             }}
           >
-            Building clean, fast web software from frontend to backend
+            Helping businesses go online — websites, apps, SEO, GEO &amp; AEO
           </div>
         </div>
 
@@ -92,11 +94,11 @@ export default async function Image() {
             position: "absolute",
             bottom: 40,
             fontSize: 22,
-            color: "rgba(190, 233, 232, 0.6)",
+            color: `${rgba("frozenWater", 0.6)}`,
             letterSpacing: "0.1em",
           }}
         >
-          swayam.cyou
+          {SITE.domain}
         </div>
       </div>
     ),

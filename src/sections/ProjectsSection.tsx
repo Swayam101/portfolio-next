@@ -1,112 +1,57 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { gsap } from "gsap";
-import type { Project } from "../types/project";
-import MY_PROJECTS from "../data/projects";
-import { ProjectRow } from "../components/projects-section/ProjectRow";
-import { ProjectsSectionHeading } from "../components/projects-section/ProjectsSectionHeading";
-import { ProjectsSectionFooter } from "../components/projects-section/ProjectsSectionFooter";
-import AlternatingSlideIn from "../components/ui/AlternatingSlideIn";
+import { useRef } from "react";
+import { PROJECTS } from "@/data/projects";
+import { SOCIAL } from "@/config/site";
+import { ProjectCard } from "@/components/projects/ProjectCard";
+import { SectionTitle } from "@/components/ui/SectionTitle";
+import { usePopIn } from "@/hooks/usePopIn";
+import { trackExternalLink } from "@/features/analytics/track";
 
-interface ProjectsSectionProps {
-  projects?: Project[];
-  heading?: string;
-  subheading?: string;
-}
+const TILTS = [-1.5, 1.2, -0.8, 1.5];
 
-export default function ProjectsSection({
-  projects = MY_PROJECTS,
-  heading = "My Work",
-  subheading = "Recent projects",
-}: ProjectsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(headingRef.current, {
-        y: 44,
-        opacity: 0,
-        duration: 1.1,
-        ease: "power3.out",
-        scrollTrigger: { trigger: headingRef.current, start: "top 80%" },
-      });
-
-      gsap.fromTo(
-        lineRef.current,
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 1.3,
-          ease: "power3.inOut",
-          scrollTrigger: { trigger: lineRef.current, start: "top 80%" },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const handleEnter = useCallback((i: number) => setActiveIndex(i), []);
-  const handleLeave = useCallback(() => setActiveIndex(null), []);
+export function ProjectsSection() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  usePopIn(gridRef, { start: "top 80%", stagger: 0.14 });
 
   return (
-    <section
-      id="projects"
-      ref={sectionRef}
-      className="w-full relative overflow-hidden bg-[var(--frozen-water)] mt-24 px-6 sm:px-44"
-    >
-      {/* Subtle wave texture */}
+    <section id="projects" className="relative w-full overflow-hidden bg-[var(--frozen-water)] py-24 md:py-32 px-6">
+      {/* Watermark */}
       <div
-        className="absolute inset-0 pointer-events-none select-none opacity-50"
-        style={{
-          backgroundImage: `radial-gradient(ellipse 80% 50% at 50% 0%, var(--pale-sky) 0%, transparent 60%)`,
-        }}
-      />
-
-      {/* Decorative large watermark number */}
-      <div
-        className="absolute -right-8 top-1/2 -translate-y-1/2 font-['Bebas_Neue'] text-[28vw] leading-none pointer-events-none select-none tracking-[-0.05em]"
-        style={{ color: "rgba(var(--pacific-blue-rgb),0.09)" }}
+        aria-hidden
+        className="absolute -right-6 top-10 font-['Bebas_Neue'] text-[30vw] leading-none pointer-events-none select-none"
+        style={{ color: "rgba(var(--pacific-blue-rgb),0.1)" }}
       >
-        {String(projects.length).padStart(2, "0")}
+        {String(PROJECTS.length).padStart(2, "0")}
       </div>
 
-      <div className="max-w-full mx-auto relative">
-        <ProjectsSectionHeading
-          headingRef={headingRef}
-          lineRef={lineRef}
-          heading={heading}
-          subheading={subheading}
-        />
+      <div className="relative max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <SectionTitle eyebrow="04 · My work" lead="Crafts I've" highlight="shipped" />
+          <p className="m-0 sn-pro text-lg text-[rgba(var(--yale-blue-rgb),0.75)] max-w-sm md:text-right">
+            Real products, real users, real deadlines — each one built and shipped end to end.
+          </p>
+        </div>
 
-        {/* Rows — alternating slide-in from left/right */}
-        <AlternatingSlideIn
-          distance={100}
-          stagger={0.1}
-          duration={0.65}
-          start="top 75%"
-        >
-          {projects.map((project, i) => (
-            <ProjectRow
-              key={project.id}
-              project={project}
-              index={i}
-              isActive={activeIndex === i}
-              onEnter={() => handleEnter(i)}
-              onLeave={handleLeave}
-            />
+        <div ref={gridRef} className="mt-16 grid gap-12 md:gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {PROJECTS.map((project, i) => (
+            <div key={project.id} data-pop>
+              <ProjectCard project={project} index={i} tilt={TILTS[i % TILTS.length]} />
+            </div>
           ))}
-        </AlternatingSlideIn>
-        <div
-          className="border-t-[1.5px]"
-          style={{ borderColor: "rgba(var(--pacific-blue-rgb),0.33)" }}
-        />
+        </div>
 
-        <ProjectsSectionFooter />
+        <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-5">
+          <a
+            href={SOCIAL.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackExternalLink("github_repos", SOCIAL.github, "projects")}
+            className="chunky-btn chunky-btn--light px-7 py-3 text-xl">
+            Every repo on GitHub ↗
+          </a>
+          <span className="sn-pro text-[rgba(var(--yale-blue-rgb),0.7)]">More cooking in the lab 🧪</span>
+        </div>
       </div>
     </section>
   );

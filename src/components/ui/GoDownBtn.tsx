@@ -1,6 +1,8 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import C from "../../constants/colors";
+import { palette } from "@/config/theme";
+import { gsap } from "@/lib/gsap";
 
 
 export interface ScrollArrowProps {
@@ -11,7 +13,7 @@ export interface ScrollArrowProps {
   className?: string;
 }
 
-export default function GoDownBtn({
+export function GoDownBtn({
   label = "SCROLL",
   variant = "dark",
   scrollTo,
@@ -24,9 +26,9 @@ export default function GoDownBtn({
 
   const isDark = variant === "dark";
   // Dark variant: yaleBlue face (stands out on light bg) + paleSky text. Light: pacificBlue face + yaleBlue text.
-  const face   = isDark ? C.yaleBlue     : C.pacificBlue;
-  const shadow = isDark ? C.yaleBlue08   : C.yaleBlue08;
-  const text   = isDark ? C.paleSky     : C.yaleBlue;
+  const face   = isDark ? palette.yaleBlue     : palette.pacificBlue;
+  const shadow = "rgba(var(--yale-blue-rgb), 0.08)";
+  const text   = isDark ? palette.paleSky     : palette.yaleBlue;
 
   // ── Entrance ──────────────────────────────────────────────────────────────
   useEffect(() => {

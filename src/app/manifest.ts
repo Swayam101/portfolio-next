@@ -1,15 +1,16 @@
 import { MetadataRoute } from "next";
+import { palette } from "@/config/theme";
+import { SITE } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Swayam Prajapat - Full-Stack Developer Portfolio",
-    short_name: "Swayam Portfolio",
-    description:
-      "Full-stack developer with 3 years of experience. I build clean, fast web software from frontend to backend.",
+    name: `${SITE.authorName} — ${SITE.role}`,
+    short_name: `${SITE.name} Portfolio`,
+    description: SITE.tagline,
     start_url: "/",
     display: "standalone",
-    background_color: "#bee9e8",
-    theme_color: "#1b4965",
+    background_color: palette.frozenWater,
+    theme_color: palette.yaleBlue,
     orientation: "portrait-primary",
     categories: ["portfolio", "developer", "technology"],
     lang: "en-US",

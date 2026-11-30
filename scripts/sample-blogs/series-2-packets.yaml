@@ -1,0 +1,29 @@
+# Series part 2 of 3.
+BLOG_TITLE: "Packets: Mailing the Internet in Envelopes"
+KICKER: "Series · How Computers Talk"
+SUBTITLE: "Big messages are split into small envelopes, each finding its own way home."
+CLOSING_QUOTE: "The internet doesn't send files. It sends postcards, very quickly."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "Chop it up"
+      DROP_CAP: true
+      CONTENT: |
+        Sending a whole video as one blob would be fragile — one hiccup and you start over. Instead, data is cut into **packets**, each with an address label.
+
+        Packets can take *different routes* and arrive out of order. The receiver reassembles them, asking again for anything that got lost.
+      COMPONENTS:
+        - type: "IMAGE"
+          TITLE: "Packets drift through the network like debris in orbit"
+          DESCRIPTION: "Asteroid illustration"
+          ASPECT: "wide"
+          PLACEMENT: "end_of_section"
+          SRC: "{{img:asteroid}}"
+  - SECTION:
+      NUM: "II"
+      TITLE: "Why it works"
+      CONTENT: |
+        Because no single path matters, the network routes around damage. That resilience is the original design goal of the internet.
+      COMPONENTS:
+        - type: "PULL_QUOTE"
+          TEXT: "Lose a road, keep the city."

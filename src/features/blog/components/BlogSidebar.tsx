@@ -1,5 +1,4 @@
 "use client";
-// components/blog/BlogSidebar.tsx
 // ─────────────────────────────────────────────────────
 //  Two exports:
 //    <BlogSidebar toc={…} mobileOnly />   → renders only the sticky mobile TOC bar
@@ -43,24 +42,24 @@ function DesktopSidebar({ toc }: { toc: SidebarTOCItem[] }) {
   return (
     <aside
       className="hidden lg:block w-[210px] shrink-0 pl-8 py-10 sticky top-8 self-start"
-      style={{ borderLeft: "1px solid #b8dede" }}
+      style={{ borderLeft: "1px solid var(--rule)" }}
       aria-label="Table of contents"
     >
-      <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#5bbfbf] block mb-3">
+      <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[var(--teal)] block mb-3">
         Contents
       </span>
       <ul className="list-none p-0 m-0 space-y-0">
         {toc.map((item, i) => (
-          <li key={i} className="border-b border-[#ddf0f0] last:border-b-0">
+          <li key={i} className="border-b border-[var(--rule-faint)] last:border-b-0">
             <a
               href={`#s${i + 1}`}
               className={`flex items-baseline gap-2 py-[9px] no-underline transition-colors duration-200 group ${
-                active === i ? "text-[#1a2e3b]" : "text-[#5a7a8a] hover:text-[#1a2e3b]"
+                active === i ? "text-[var(--ink)]" : "text-[var(--slate-soft)] hover:text-[var(--ink)]"
               }`}
             >
               <span
                 className={`font-mono text-[10px] shrink-0 w-4 transition-colors duration-200 ${
-                  active === i ? "text-[#5bbfbf]" : "text-[#a0c0c8]"
+                  active === i ? "text-[var(--teal)]" : "text-[var(--slate-pale)]"
                 }`}
               >
                 {item.NUM}
@@ -97,18 +96,18 @@ function MobileTOC({ toc }: { toc: SidebarTOCItem[] }) {
       <div
         className="flex items-center justify-between gap-3 px-5 sm:px-8 py-[11px]"
         style={{
-          background: "rgba(212,240,240,0.96)",
+          background: "rgba(var(--mist-rgb),0.96)",
           backdropFilter: "blur(8px)",
-          borderBottom: "1px solid #b8dede",
+          borderBottom: "1px solid var(--rule)",
         }}
       >
         {/* Active section label */}
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#5bbfbf] shrink-0">
+          <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--teal)] shrink-0">
             §
           </span>
           <span
-            className="text-[13px] font-semibold text-[#1a2e3b] truncate"
+            className="text-[13px] font-semibold text-[var(--ink)] truncate"
             style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
           >
             {toc[active]?.TITLE ?? "Contents"}
@@ -119,7 +118,7 @@ function MobileTOC({ toc }: { toc: SidebarTOCItem[] }) {
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close table of contents" : "Open table of contents"}
-          className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase shrink-0 transition-colors duration-150 text-[#5bbfbf] hover:text-[#1a2e3b]"
+          className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase shrink-0 transition-colors duration-150 text-[var(--teal)] hover:text-[var(--ink)]"
         >
           {open ? "Close" : "Contents"}
           <svg
@@ -145,36 +144,36 @@ function MobileTOC({ toc }: { toc: SidebarTOCItem[] }) {
         <nav
           className="absolute inset-x-0 top-full z-20 shadow-xl"
           style={{
-            background: "#f2fafa",
-            borderBottom: "2px solid #b8dede",
+            background: "var(--paper)",
+            borderBottom: "2px solid var(--rule)",
           }}
         >
-          <ul className="list-none p-0 m-0 max-w-[680px] mx-auto divide-y divide-[#e0f0f0]">
+          <ul className="list-none p-0 m-0 max-w-[680px] mx-auto divide-y divide-[var(--rule-light)]">
             {toc.map((item, i) => (
               <li key={i}>
                 <a
                   href={`#s${i + 1}`}
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-5 px-5 sm:px-8 py-3.5 no-underline transition-colors duration-150 ${
-                    active === i ? "bg-[#edf8f8]" : "hover:bg-[#edf8f8]"
+                    active === i ? "bg-[var(--paper-tint)]" : "hover:bg-[var(--paper-tint)]"
                   }`}
                 >
                   <span
                     className="font-mono text-[11px] tracking-[0.15em] w-5 shrink-0"
-                    style={{ color: active === i ? "#5bbfbf" : "#a0c0c8" }}
+                    style={{ color: active === i ? "var(--teal)" : "var(--slate-pale)" }}
                   >
                     {item.NUM}
                   </span>
                   <span
                     className={`text-[15px] leading-snug flex-1 ${
-                      active === i ? "font-semibold text-[#1a2e3b]" : "font-normal text-[#4a6a7a]"
+                      active === i ? "font-semibold text-[var(--ink)]" : "font-normal text-[var(--slate)]"
                     }`}
                     style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
                   >
                     {item.TITLE}
                   </span>
                   {active === i && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5bbfbf] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--teal)] shrink-0" />
                   )}
                 </a>
               </li>

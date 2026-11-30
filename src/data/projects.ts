@@ -1,6 +1,25 @@
-import type { Project } from "../types/project";
+export interface Project {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  year: string;
+  link?: string;
+  repo?: string;
+  /** Extended content for project page SEO (150+ words) */
+  overview?: string;
+  /** Client brief / challenge section */
+  brief?: string;
+  /** Design response / key decisions */
+  response?: string;
+  /** Technical specs: area, materials, services */
+  specs?: string;
+  /** Preview image URL (remote host must be allowed in next.config.ts) */
+  image?: string;
+}
 
-const MY_PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     id: 1,
     slug: "fetchmate",
@@ -39,24 +58,6 @@ const MY_PROJECTS: Project[] = [
     specs: "Web3 + AI • Solana, Web3.js, Node.js, OpenAI, PostgreSQL • 2024",
     image: "https://res.cloudinary.com/dqlcat7kj/image/upload/v1773778231/sschatzapp_ofyuac.webp",
   },
-  // {
-  //   id: 3,
-  //   slug: "attendance",
-  //   title: "Attendance",
-  //   description:
-  //     "Employee attendance and workforce tracking system with role-based dashboards, real-time status monitoring, and exportable reporting for small to mid-sized teams.",
-  //   tags: ["React", "Express", "MySQL", "JWT Auth", "REST API"],
-  //   year: "2023",
-  //   link: "https://example.com",
-  //   repo: "https://github.com",
-  //   overview:
-  //     "Attendance is an employee attendance and workforce tracking system built for small to mid-sized teams. It features role-based dashboards, real-time status monitoring, and exportable reporting. The stack includes React, Express, MySQL, and JWT authentication.",
-  //   brief:
-  //     "A business needed a simple way to track employee attendance, check-in/check-out times, and generate reports. The system had to support different roles (admin, manager, employee) with appropriate permissions.",
-  //   response:
-  //     "Designed a REST API with Express and MySQL, JWT for stateless auth, and role-based access control. The React frontend provides dashboards per role with real-time updates. Export functionality supports CSV for payroll integration.",
-  //   specs: "SaaS • React, Express, MySQL, JWT • 2023",
-  // },
   {
     id: 4,
     slug: "eleve",
@@ -77,5 +78,3 @@ const MY_PROJECTS: Project[] = [
     image: "https://res.cloudinary.com/dqlcat7kj/image/upload/v1773778231/eleve_uyv0qb.webp",
   },
 ];
-
-export default MY_PROJECTS;

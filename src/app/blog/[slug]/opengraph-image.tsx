@@ -1,12 +1,30 @@
 import { ImageResponse } from "next/og";
 import { getPostBySlug } from "@/features/blog/db";
+import { palette, rgba } from "@/config/theme";
+import { SITE, absoluteUrl } from "@/config/site";
 
-export const alt = "Blog Post";
+export const alt = `${SITE.name} — blog post`;
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
+
+/** Satori (next/og) can only draw PNG, JPEG and GIF — WebP/AVIF would render blank. */
+const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
+
+/** Fetches the custom image and returns it as a data URL, or null to fall back to the generated card. */
+async function loadCustomImage(ogImage: string): Promise<string | null> {
+  try {
+    const url = ogImage.startsWith("/") ? absoluteUrl(ogImage) : ogImage;
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const type = res.headers.get("content-type")?.split(";")[0] ?? "";
+    if (!res.ok || !DRAWABLE.includes(type)) return null;
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -21,13 +39,13 @@ export default async function Image({ params }: Props) {
       <div
         style={{
           fontSize: 60,
-          background: "#1b4965",
+          background: palette.yaleBlue,
           width: "100%",
           height: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#bee9e8",
+          color: palette.frozenWater,
         }}
       >
         Blog Post
@@ -37,25 +55,29 @@ export default async function Image({ params }: Props) {
 
   const title = post.seoTitle || post.BLOG_TITLE;
   const description = post.seoDescription || post.SUBTITLE;
-  const dateStr = post.date
-    ? new Date(post.date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "Blog Post";
+  // `date` is free text ("June 2025") — show it as written.
+  const dateStr = post.date || "Blog Post";
+
+  // A custom OG image set in the admin wins over the generated card — if the renderer can draw it.
+  const custom = post.ogImage ? await loadCustomImage(post.ogImage) : null;
+  if (custom) {
+    return new ImageResponse(
+      <img src={custom} alt="" width={size.width} height={size.height} style={{ objectFit: "cover" }} />,
+      size
+    );
+  }
 
   return new ImageResponse(
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #1b4965 0%, #62b6cb 100%)",
+          background: `linear-gradient(135deg, ${palette.yaleBlue} 0%, ${palette.pacificBlue} 100%)`,
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           padding: "60px",
-          color: "#bee9e8",
+          color: palette.frozenWater,
           fontFamily: "sans-serif",
           position: "relative",
         }}
@@ -66,7 +88,7 @@ export default async function Image({ params }: Props) {
             position: "absolute",
             inset: 0,
             backgroundImage:
-              "radial-gradient(circle, rgba(190, 233, 232, 0.1) 2px, transparent 2px)",
+              `radial-gradient(circle, ${rgba("frozenWater", 0.1)} 2px, transparent 2px)`,
             backgroundSize: "40px 40px",
           }}
         />
@@ -85,12 +107,12 @@ export default async function Image({ params }: Props) {
           <div
             style={{
               fontSize: 24,
-              color: "#cae9ff",
+              color: palette.paleSky,
               letterSpacing: "0.1em",
               fontWeight: 600,
             }}
           >
-            SWAYAM.CYOU
+            {SITE.domain.toUpperCase()}
           </div>
 
           {/* Title */}
@@ -108,7 +130,7 @@ export default async function Image({ params }: Props) {
                 lineHeight: 1.1,
                 maxHeight: 280,
                 overflow: "hidden",
-                textShadow: "2px 2px 0px rgba(27, 73, 101, 0.5)",
+                textShadow: `2px 2px 0px ${rgba("yaleBlue", 0.5)}`,
               }}
             >
               {title}
@@ -117,7 +139,7 @@ export default async function Image({ params }: Props) {
               <div
                 style={{
                   fontSize: 28,
-                  color: "rgba(190, 233, 232, 0.8)",
+                  color: `${rgba("frozenWater", 0.8)}`,
                   lineHeight: 1.4,
                   maxHeight: 100,
                   overflow: "hidden",
@@ -139,7 +161,7 @@ export default async function Image({ params }: Props) {
             <div
               style={{
                 fontSize: 22,
-                color: "rgba(190, 233, 232, 0.6)",
+                color: `${rgba("frozenWater", 0.6)}`,
               }}
             >
               {dateStr}
@@ -147,8 +169,8 @@ export default async function Image({ params }: Props) {
             <div
               style={{
                 fontSize: 22,
-                color: "rgba(190, 233, 232, 0.6)",
-                backgroundColor: "rgba(27, 73, 101, 0.4)",
+                color: `${rgba("frozenWater", 0.6)}`,
+                backgroundColor: `${rgba("yaleBlue", 0.4)}`,
                 padding: "8px 20px",
                 borderRadius: "6px",
               }}

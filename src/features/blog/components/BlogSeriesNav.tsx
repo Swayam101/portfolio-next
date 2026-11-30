@@ -20,17 +20,17 @@ export function BlogSeriesNav({ currentSlug, series }: Props) {
 
   return (
     <aside
-      className="bg-[#edf8f8] border-y border-[#b8dede] px-5 sm:px-8 lg:px-14 py-5 sm:py-6"
+      className="bg-[var(--paper-tint)] border-y border-[var(--rule)] px-5 sm:px-8 lg:px-14 py-5 sm:py-6"
       aria-label="Article series navigation"
     >
       <div className="max-w-[1100px] mx-auto">
-        <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#5bbfbf] m-0 mb-2">
+        <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--teal)] m-0 mb-2">
           Series
           {partNumber ? ` · Part ${partNumber} of ${series.posts.length}` : ""}
         </p>
 
         <h2
-          className="font-serif font-bold text-[#1a2e3b] m-0 mb-2 leading-[1.2]"
+          className="font-serif font-bold text-[var(--ink)] m-0 mb-2 leading-[1.2]"
           style={{ fontSize: "clamp(18px, 2.5vw, 22px)" }}
         >
           {formatSeriesTitle(series.seriesSlug)}
@@ -38,7 +38,7 @@ export function BlogSeriesNav({ currentSlug, series }: Props) {
 
         {series.seriesDescription && (
           <p
-            className="font-serif font-light italic text-[#4a6a7a] m-0 mb-4 max-w-[640px] leading-[1.65]"
+            className="font-serif font-light italic text-[var(--slate)] m-0 mb-4 max-w-[640px] leading-[1.65]"
             style={{ fontSize: "clamp(14px, 2vw, 16px)" }}
           >
             {series.seriesDescription}
@@ -55,13 +55,13 @@ export function BlogSeriesNav({ currentSlug, series }: Props) {
                   aria-current={isCurrent ? "page" : undefined}
                   className={`flex items-start gap-3 no-underline rounded-sm px-3 py-2.5 transition-colors duration-150 ${
                     isCurrent
-                      ? "bg-[#1a2e3b] text-[#d4f0f0]"
-                      : "bg-[#f2fafa] text-[#2e4a5a] hover:bg-[#e2f3f3] border border-[#c8e8e8]"
+                      ? "bg-[var(--ink)] text-[var(--mist)]"
+                      : "bg-[var(--paper)] text-[var(--slate-dark)] hover:bg-[var(--mist-light)] border border-[var(--rule-soft)]"
                   }`}
                 >
                   <span
                     className={`font-mono text-[10px] tracking-[0.15em] uppercase shrink-0 pt-0.5 ${
-                      isCurrent ? "text-[#8dd9d9]" : "text-[#5bbfbf]"
+                      isCurrent ? "text-[var(--teal-light)]" : "text-[var(--teal)]"
                     }`}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -69,14 +69,14 @@ export function BlogSeriesNav({ currentSlug, series }: Props) {
                   <span className="min-w-0">
                     <span
                       className={`block font-serif leading-snug ${
-                        isCurrent ? "font-semibold text-[#d4f0f0]" : "font-medium text-[#1a2e3b]"
+                        isCurrent ? "font-semibold text-[var(--mist)]" : "font-medium text-[var(--ink)]"
                       }`}
                       style={{ fontSize: "clamp(14px, 2vw, 15px)" }}
                     >
                       {post.BLOG_TITLE}
                     </span>
                     {!isCurrent && (
-                      <span className="block font-mono text-[9px] tracking-[0.12em] uppercase text-[#8aaab8] mt-1">
+                      <span className="block font-mono text-[9px] tracking-[0.12em] uppercase text-[var(--slate-light)] mt-1">
                         {post.readTime}
                       </span>
                     )}

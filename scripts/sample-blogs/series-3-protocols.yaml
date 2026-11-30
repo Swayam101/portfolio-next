@@ -1,0 +1,29 @@
+# Series part 3 of 3.
+BLOG_TITLE: "Protocols: The Manners of Machines"
+KICKER: "Series · How Computers Talk"
+SUBTITLE: "Rules for who speaks when — the etiquette that keeps billions of devices polite."
+CLOSING_QUOTE: "Good protocols, like good manners, are invisible until someone breaks them."
+SECTIONS:
+  - SECTION:
+      NUM: "I"
+      TITLE: "Agreeing on the rules"
+      DROP_CAP: true
+      CONTENT: |
+        A **protocol** is a shared rulebook. HTTP says how to ask for a page; TCP says how to deliver packets reliably; DNS says how to look up names.
+
+        Each layer trusts the one below it to do its job, so no single protocol has to solve everything.
+      COMPONENTS:
+        - type: "GRID"
+          ITEMS:
+            - NUM: "01"
+              LABEL: "HTTP"
+              TITLE: "Asking for things"
+              BODY: "Requests and responses: `GET`, `POST` and friends."
+            - NUM: "02"
+              LABEL: "TCP"
+              TITLE: "Reliable delivery"
+              BODY: "Numbers every packet and re-sends what goes missing."
+            - NUM: "03"
+              LABEL: "IP"
+              TITLE: "Addressing"
+              BODY: "Gets each packet one hop closer to its destination."

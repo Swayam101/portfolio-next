@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { gsap } from "@/lib/gsap";
 
 interface LettersFadeInProps {
   lines: string[];
@@ -8,7 +10,7 @@ interface LettersFadeInProps {
   as?: "h1" | "h2" | "h3";
 }
 
-const LettersFadeIn = ({ lines, className = "", as: Tag = "h2" }: LettersFadeInProps) => {
+export const LettersFadeIn = ({ lines, className = "", as: Tag = "h2" }: LettersFadeInProps) => {
   const containerRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -51,5 +53,3 @@ const LettersFadeIn = ({ lines, className = "", as: Tag = "h2" }: LettersFadeInP
     </Tag>
   );
 };
-
-export default LettersFadeIn;

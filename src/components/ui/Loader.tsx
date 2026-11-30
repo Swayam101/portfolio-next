@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
+"use client";
 
-const Loader = () => {
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "@/lib/gsap";
+
+export const Loader = () => {
   const [isVisible, setIsVisible] = useState(true);
   const barRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -77,5 +79,3 @@ const Loader = () => {
     </div>
   );
 };
-
-export default Loader;
