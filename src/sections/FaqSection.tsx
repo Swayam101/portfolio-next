@@ -17,7 +17,6 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="relative w-full overflow-hidden bg-[var(--frozen-water)] py-24 md:py-32 px-6">
-      <span aria-hidden className="absolute top-20 left-[10%] text-[var(--pacific-blue)] text-2xl select-none">✦</span>
       <div className="max-w-6xl mx-auto grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start">
         <div className="flex flex-col gap-6 lg:sticky lg:top-24">
           <SectionTitle eyebrow="05 · FAQ" lead="Questions," highlight="answered" size="md" />
@@ -42,7 +41,7 @@ export function FaqSection() {
             <div key={item.question} data-pop>
               <details
                 className="faq-item sticker bg-white"
-                style={{ ["--tilt" as string]: `${i % 2 ? 0.6 : -0.6}deg`, boxShadow: "4px 4px 0 var(--yale-blue)" }}
+                style={{ ["--tilt" as string]: `${i % 2 ? 1 : -1}deg`, boxShadow: "4px 4px 0 var(--yale-blue)" }}
                 open={i === 0}
               >
                 <summary className="flex items-start justify-between gap-4 px-5 py-4">

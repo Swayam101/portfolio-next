@@ -20,7 +20,7 @@ export function AnnouncementTape({ announcement }: { announcement: Announcement 
   const content = (
     <>
       {/* Badge */}
-      <span className="shrink-0 flex items-center gap-2 rounded-full bg-[var(--pale-sky)] text-[var(--yale-blue)] border-2 border-[var(--yale-blue)] px-3 py-1 font-['Bebas_Neue'] tracking-[0.16em] text-sm sm:text-base">
+      <span className="shrink-0 flex items-center gap-2 rounded-full bg-[var(--pale-sky)] text-[var(--yale-blue)] border-2 border-[var(--yale-blue)] px-3 py-1 sn-pro font-bold tracking-[0.12em] text-sm sm:text-base uppercase">
         <span className="w-2 h-2 rounded-full bg-emerald-500 anim-blink" />
         {kicker}
       </span>

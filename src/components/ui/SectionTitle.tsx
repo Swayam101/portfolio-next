@@ -40,31 +40,31 @@ export function SectionTitle({
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 82%" } });
-      tl.from("[data-eyebrow]", { y: 16, opacity: 0, duration: 0.4, ease: "power2.out" })
+      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 88%" } });
+      tl.from("[data-eyebrow]", { y: 12, opacity: 0, duration: 0.35, ease: "power2.out" })
         .from(
           "[data-word]",
           {
-            yPercent: 90,
+            yPercent: 60,
             opacity: 0,
-            rotation: (i) => (i % 2 ? 8 : -8),
-            duration: 0.6,
-            ease: "back.out(2)",
-            stagger: 0.07,
+            rotation: (i) => (i % 2 ? 4 : -4),
+            duration: 0.5,
+            ease: "power2.out",
+            stagger: 0.05,
           },
-          "-=0.15"
+          "-=0.1"
         );
       if (squiggle) {
         const len = squiggle.getTotalLength();
         gsap.set(squiggle, { strokeDasharray: len, strokeDashoffset: len });
-        tl.to(squiggle, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, "-=0.2");
+        tl.to(squiggle, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, "-=0.15");
       }
     }, root);
     return () => ctx.revert();
   }, []);
 
   const main = tone === "light" ? "var(--yale-blue)" : "var(--pale-sky)";
-  const accent = tone === "light" ? "var(--fresh-sky)" : "var(--pacific-blue)";
+  const accent = tone === "light" ? "var(--pacific-blue)" : "var(--pacific-blue)";
   const words = (text?: string) =>
     text
       ? text.split(" ").map((w, i) => (
@@ -80,7 +80,7 @@ export function SectionTitle({
       className={`flex flex-col gap-6 ${align === "center" ? "items-center text-center" : "items-start text-left"} ${className}`}
     >
       <span data-eyebrow className="eyebrow" style={{ color: accent }}>
-        <span className="w-2 h-2 rounded-full anim-blink" style={{ background: accent }} />
+        <span className="w-2 h-2 rounded-full" style={{ background: accent }} />
         {eyebrow}
       </span>
       <Tag

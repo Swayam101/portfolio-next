@@ -6,9 +6,9 @@ export const SITE = {
   authorName: "Swayam Prajapat",
   email: "swayamprajapat21@gmail.com",
   twitterHandle: "@swayam_dev",
-  /** Positioning — keep the primary keyword ("freelance website & app developer in Indore") intact. */
-  role: "Freelance Website & App Developer",
-  tagline: "Freelance website & mobile app developer in Indore, helping businesses go online.",
+  /** Positioning — keep the primary keyword ("freelance web developer in Indore") intact. */
+  role: "Freelance Web Developer",
+  tagline: "Freelance web developer in Indore helping businesses get online and get customers.",
   location: { city: "Indore", region: "Madhya Pradesh", country: "India", countryCode: "IN" },
   /** Where clients come from, most local first (used for areaServed in structured data). */
   areaServed: ["Indore", "Madhya Pradesh", "India"],
@@ -19,6 +19,7 @@ export const SOCIAL = {
   linkedin: "https://www.linkedin.com/in/swayam-prajapat",
   x: "https://x.com/SPrajapat16530",
   telegram: "https://t.me/Sammy101X",
+  whatsapp: "https://wa.me/919630033011", // Add your WhatsApp number here
 } as const;
 
 export const SOCIAL_LINKS = [

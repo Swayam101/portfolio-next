@@ -18,7 +18,7 @@ export function ProjectHeader() {
           href="/#projects"
           className="sn-pro text-sm text-[var(--yale-blue)]/60 no-underline hover:text-[var(--yale-blue)] hover:underline transition-colors"
         >
-          ← Back to Crafts
+          ← Back to Projects
         </Link>
       </div>
     </header>

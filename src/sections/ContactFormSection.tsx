@@ -86,16 +86,13 @@ export function ContactFormSection() {
 
   return (
     <section id="contact-form" ref={sectionRef} className="relative w-full bg-[var(--frozen-water)] py-20 sm:py-28 px-6 overflow-hidden">
-      <span aria-hidden className="absolute top-16 right-[12%] text-[var(--pacific-blue)] text-2xl select-none">✦</span>
-      <span aria-hidden className="absolute bottom-20 left-[8%] text-[var(--pacific-blue)] text-xl select-none">✦</span>
-
       <div className="max-w-6xl mx-auto grid gap-14 lg:gap-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center">
         {/* Intro */}
         <div className="flex flex-col gap-7">
           <SectionTitle eyebrow="03 · Inbox open" lead="Drop me" highlight="a line" />
           <div ref={introRef} className="flex flex-col gap-7">
             <p data-pop className="m-0 sn-pro text-lg leading-relaxed text-[rgba(var(--yale-blue-rgb),0.8)] max-w-md">
-              Need a website, an app or more customers from Google? Tell me what you&apos;re building — it lands straight
+              Need a website, custom software or help getting customers? Tell me what you&apos;re building — it lands
               in my inbox and I reply within 24 hours. Based in Indore, working across India.
             </p>
             <ul className="flex flex-wrap gap-3 m-0 p-0 list-none">
@@ -103,7 +100,7 @@ export function ContactFormSection() {
                 <li key={label} data-pop>
                   <span
                     className="sticker inline-flex items-center gap-2 px-3.5 py-1.5 sn-pro font-semibold text-[var(--yale-blue)] bg-white"
-                    style={{ ["--tilt" as string]: `${[-2, 1.5, -1][i]}deg`, boxShadow: "3px 3px 0 var(--yale-blue)" }}
+                    style={{ ["--tilt" as string]: `${[-1, 1, -1][i]}deg`, boxShadow: "3px 3px 0 var(--yale-blue)" }}
                   >
                     <span aria-hidden>{icon}</span>
                     {label}
@@ -112,7 +109,7 @@ export function ContactFormSection() {
               ))}
             </ul>
             <div data-pop>
-              <p className="m-0 mb-2 font-['Bebas_Neue'] tracking-[0.2em] text-[var(--fresh-sky)]">Prefer email?</p>
+              <p className="m-0 mb-2 sn-pro font-bold tracking-[0.16em] text-[var(--fresh-sky)] uppercase">Prefer email?</p>
               <a
                 href={`mailto:${SITE.email}`}
                 onClick={() => trackEmailClick("contact_section", "mailto")}

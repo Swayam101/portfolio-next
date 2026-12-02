@@ -19,20 +19,17 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Freelance Website & App Developer in Indore | Swayam",
+    default: "Freelance Web Developer in Indore | Business Websites & Software",
     template: `%s | ${SITE.name}`,
   },
   description:
-    "Freelance website & mobile app developer in Indore helping businesses go online. SEO, GEO & AEO built in — plus SaaS, blockchain and AI automation.",
+    "Freelance web developer in Indore helping businesses get online and get customers. Fast websites, custom software, AI tools and SEO that actually works.",
   keywords: [
-    "freelance website developer in Indore",
+    "freelance web developer in Indore",
     "website development Indore",
-    "mobile app developer Indore",
+    "business website developer Indore",
     "SEO services Indore",
-    "GEO and AEO services",
-    "website for small business",
-    "SaaS development",
-    "blockchain developer",
+    "custom software development",
     "AI automation for business",
     "Swayam Prajapat",
   ],
@@ -46,9 +43,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "Freelance Website & App Developer in Indore | Swayam",
+    title: "Freelance Web Developer in Indore | Business Websites & Software",
     description:
-      "Freelance website & mobile app developer in Indore helping businesses go online. SEO, GEO & AEO built in — plus SaaS, blockchain and AI automation.",
+      "Freelance web developer in Indore helping businesses get online and get customers. Fast websites, custom software, and AI tools that actually work.",
     url: SITE.url,
     siteName: SITE.name,
     locale: "en_IN",
@@ -64,9 +61,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Freelance Website & App Developer in Indore | Swayam",
+    title: "Freelance Web Developer in Indore | Business Websites & Software",
     description:
-      "Websites, mobile apps, SEO, GEO & AEO for businesses in Indore and across India — plus SaaS, blockchain and AI automation.",
+      "Websites, custom software, and AI tools for businesses in Indore and across India. Get online, get customers, save time.",
     images: ["/astronaut.webp"],
     creator: SITE.twitterHandle,
     site: SITE.twitterHandle,

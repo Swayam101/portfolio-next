@@ -16,7 +16,7 @@ interface Options {
  * staggered, once the container scrolls into view.
  */
 export function usePopIn(containerRef: RefObject<HTMLElement | null>, options: Options = {}) {
-  const { selector = "[data-pop]", start = "top 78%", stagger = 0.09 } = options;
+  const { selector = "[data-pop]", start = "top 85%", stagger = 0.06 } = options;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -27,12 +27,12 @@ export function usePopIn(containerRef: RefObject<HTMLElement | null>, options: O
       const items = gsap.utils.toArray<HTMLElement>(selector);
       if (items.length === 0) return;
       gsap.from(items, {
-        y: 60,
+        y: 40,
         opacity: 0,
-        scale: 0.9,
-        rotation: (i) => (i % 2 === 0 ? -5 : 5),
-        duration: 0.8,
-        ease: "back.out(1.6)",
+        scale: 0.95,
+        rotation: (i) => (i % 2 === 0 ? -3 : 3),
+        duration: 0.6,
+        ease: "power2.out",
         stagger,
         scrollTrigger: { trigger: container, start },
       });

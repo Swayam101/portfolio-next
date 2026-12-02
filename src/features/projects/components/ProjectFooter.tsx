@@ -16,7 +16,7 @@ export function ProjectFooter({ relatedProjects }: { relatedProjects: Project[] 
             href="/#projects"
             className="sn-pro font-medium text-[var(--yale-blue)] no-underline hover:text-[var(--pacific-blue)] hover:underline transition-colors"
           >
-            ← All Crafts
+            ← All Projects
           </Link>
           <span className="text-[var(--pacific-blue)]/35">·</span>
           <Link

@@ -10,12 +10,16 @@
  * (e.g. `pacificBlue` → `--pacific-blue`, `--pacific-blue-rgb`).
  */
 export const palette = {
-  // ── Portfolio (homepage) ──────────────────────
-  frozenWater: "#bee9e8", // backgrounds, surfaces
-  pacificBlue: "#62b6cb", // secondary accents, paths, strokes
-  yaleBlue: "#1b4965", // primary text, strong accents, icons
-  paleSky: "#cae9ff", // soft highlights, alternate backgrounds
-  freshSky: "#5fa8d3", // tertiary accents, nav links
+  // ── Core Portfolio Colors (simplified) ──────────────────────
+  frozenWater: "#bee9e8", // main background
+  pacificBlue: "#62b6cb", // secondary accent (strokes, hover states)
+  yaleBlue: "#1b4965", // primary (text, borders, buttons)
+  paleSky: "#cae9ff", // card surfaces, soft backgrounds
+  
+  // Merged: freshSky merged into pacificBlue (they were too similar)
+  freshSky: "#62b6cb", // kept for backward compatibility → now same as pacificBlue
+  
+  // Wood tones (CTA puppet stick)
   woodLight: "#5c4033",
   wood: "#3d2817",
   woodDark: "#2d1f12",

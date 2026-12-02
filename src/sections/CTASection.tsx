@@ -65,14 +65,12 @@ export const CTASection: React.FC = () => {
       style={{ clipPath: "polygon(0 10%, 100% 0, 100% 90%, 0 100%)" }}
       className="relative bg-[var(--yale-blue)] text-center min-h-[650px] px-6 sm:px-0 py-12 sm:py-24 overflow-hidden"
     >
-      {/* Dot texture + sparkles */}
+      {/* Dot texture */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
         style={{ backgroundImage: "radial-gradient(rgba(var(--pacific-blue-rgb),0.18) 1.2px, transparent 1.2px)", backgroundSize: "26px 26px" }}
       />
-      <span aria-hidden className="absolute top-[22%] left-[12%] text-[var(--pacific-blue)] text-2xl opacity-60 select-none">✦</span>
-      <span aria-hidden className="absolute bottom-[22%] right-[14%] text-[var(--pale-sky)] text-xl opacity-40 select-none">✦</span>
 
       <SpinBadge
         text="AVAILABLE FOR WORK ✦ AVAILABLE FOR WORK ✦ "
@@ -85,8 +83,8 @@ export const CTASection: React.FC = () => {
 
         <div ref={contentRef} className="flex flex-col items-center gap-7">
           <p data-pop className="m-0 text-xl sm:text-2xl text-white leading-relaxed sn-pro font-medium max-w-2xl">
-            Website, mobile app, SaaS or AI automation — I turn ideas into products that get found, get used and get
-            you customers.
+            Website, custom software, or AI tools — I build solutions that get you found, get you customers,
+            and save you time.
           </p>
 
           <ul className="flex flex-wrap justify-center gap-3 m-0 p-0 list-none">
@@ -94,7 +92,7 @@ export const CTASection: React.FC = () => {
               <li key={promise} data-pop>
                 <span
                   className="sticker inline-block px-4 py-2 text-lg font-bold text-[var(--yale-blue)]"
-                  style={{ ["--tilt" as string]: `${[-3, 2, -1.5][i]}deg`, boxShadow: "4px 4px 0 var(--pacific-blue)" }}
+                  style={{ ["--tilt" as string]: `${[-1, 0, 1][i]}deg`, boxShadow: "4px 4px 0 var(--pacific-blue)" }}
                 >
                   {promise}
                 </span>

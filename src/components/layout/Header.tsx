@@ -35,10 +35,10 @@ export const Header: React.FC = () => {
             <li>
               <Link
                 href="/blog"
-                onClick={() => trackNavClick("Writing", "header", "/blog")}
+                onClick={() => trackNavClick("Blog", "header", "/blog")}
                 className="header-nav-link no-underline font-medium"
               >
-                Writing
+                Blog
               </Link>
             </li>
           </ul>

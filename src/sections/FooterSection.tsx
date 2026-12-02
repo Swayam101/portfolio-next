@@ -4,13 +4,13 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { scrollToSection } from "@/lib/scrollToSection";
-import { SITE, SOCIAL_LINKS } from "@/config/site";
+import { SITE, SOCIAL, SOCIAL_LINKS } from "@/config/site";
 import { NAV_LINKS } from "@/config/navigation";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { SocialButton } from "@/components/footer/SocialButton";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { usePopIn } from "@/hooks/usePopIn";
-import { trackEmailClick, trackNavClick } from "@/features/analytics/track";
+import { trackEmailClick, trackExternalLink, trackNavClick } from "@/features/analytics/track";
 
 export function FooterSection() {
   const year = new Date().getFullYear();
@@ -37,12 +37,9 @@ export function FooterSection() {
         className="absolute inset-0 pointer-events-none"
         style={{ backgroundImage: "radial-gradient(rgba(var(--pacific-blue-rgb),0.18) 1.2px, transparent 1.2px)", backgroundSize: "26px 26px" }}
       />
-      {/* Floating space decor */}
-      <div aria-hidden className="absolute right-[4%] top-16 w-24 sm:w-40 anim-bob pointer-events-none" style={{ ["--tilt" as string]: "12deg" }}>
+      {/* Single floating decoration */}
+      <div aria-hidden className="absolute right-[4%] top-16 w-24 sm:w-40 anim-bob pointer-events-none" style={{ ["--tilt" as string]: "1deg" }}>
         <Image src="/planet.webp" alt="" width={200} height={200} className="w-full h-auto" />
-      </div>
-      <div aria-hidden className="absolute left-[5%] bottom-48 w-16 sm:w-28 anim-bob pointer-events-none opacity-90" style={{ ["--tilt" as string]: "-14deg", animationDelay: "-2.5s" }}>
-        <Image src="/asteroid.webp" alt="" width={140} height={140} className="w-full h-auto" />
       </div>
 
       <div className="relative z-10 max-w-4xl mx-auto px-6 flex flex-col items-center text-center gap-10">
@@ -62,6 +59,30 @@ export function FooterSection() {
             <button type="button" onClick={copyEmail} className="chunky-btn chunky-btn--dark chunky-btn--on-dark px-5 py-3.5 text-lg border-[var(--pale-sky)]">
               {copied ? "Copied! ✓" : "Copy"}
             </button>
+          </div>
+
+          {/* Big WhatsApp and Telegram buttons */}
+          <div data-pop className="flex flex-col sm:flex-row items-center gap-4 max-w-full">
+            <a 
+              href={SOCIAL.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackExternalLink("whatsapp", SOCIAL.whatsapp, "footer")}
+              className="chunky-btn chunky-btn--light chunky-btn--on-dark px-8 py-4 text-xl flex items-center gap-3"
+            >
+              <Image src="/whatsapp.svg" alt="" width={28} height={28} className="w-7 h-7" />
+              WhatsApp
+            </a>
+            <a 
+              href={SOCIAL.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackExternalLink("telegram", SOCIAL.telegram, "footer")}
+              className="chunky-btn chunky-btn--light chunky-btn--on-dark px-8 py-4 text-xl flex items-center gap-3"
+            >
+              <Image src="/telegram.svg" alt="" width={28} height={28} className="w-7 h-7" />
+              Telegram
+            </a>
           </div>
 
           <div data-pop className="flex flex-wrap justify-center gap-4">
@@ -90,13 +111,13 @@ export function FooterSection() {
                   trackNavClick(link.label, "footer", link.targetId || "hero");
                   scrollToSection(link.targetId);
                 }}
-                className="font-['Bebas_Neue'] tracking-[0.18em] text-[var(--frozen-water)]/70 hover:text-[var(--pale-sky)] no-underline"
+                className="sn-pro font-bold tracking-[0.14em] text-[var(--frozen-water)]/70 hover:text-[var(--pale-sky)] no-underline uppercase"
               >
                 {link.label}
               </a>
             ))}
-            <Link href="/blog" onClick={() => trackNavClick("Writing", "footer", "/blog")} className="font-['Bebas_Neue'] tracking-[0.18em] text-[var(--frozen-water)]/70 hover:text-[var(--pale-sky)] no-underline">
-              Writing
+            <Link href="/blog" onClick={() => trackNavClick("Blog", "footer", "/blog")} className="sn-pro font-bold tracking-[0.14em] text-[var(--frozen-water)]/70 hover:text-[var(--pale-sky)] no-underline uppercase">
+              Blog
             </Link>
           </nav>
           <button
@@ -105,7 +126,7 @@ export function FooterSection() {
               trackNavClick("Back to orbit", "footer", "hero");
               scrollToSection("");
             }}
-            className="font-['Bebas_Neue'] tracking-[0.18em] text-[var(--pale-sky)] hover:-translate-y-0.5 transition-transform"
+            className="sn-pro font-bold tracking-[0.14em] text-[var(--pale-sky)] hover:-translate-y-0.5 transition-transform uppercase"
           >
             Back to orbit ↑
           </button>

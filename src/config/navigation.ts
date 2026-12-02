@@ -8,6 +8,6 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { label: "Home", targetId: "" },
   { label: "About", targetId: "about" },
-  { label: "Crafts", targetId: "projects" },
+  { label: "Projects", targetId: "projects" },
   { label: "Contact", targetId: "contact" },
 ];

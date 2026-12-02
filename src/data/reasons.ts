@@ -10,7 +10,7 @@ export const REASONS: Reason[] = [
   {
     num: "01",
     title: "One Dev, Full Stack",
-    body: "Website, mobile app, backend — one person owns all of it. No hand-offs, nothing lost in translation.",
+    body: "Website, software, backend — one person owns all of it. No hand-offs, nothing lost in translation.",
     icon: "⬡",
   },
   {

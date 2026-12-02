@@ -23,7 +23,7 @@ export function ProjectCard({ project, index, tilt }: { project: Project; index:
 
   return (
     <article
-      className="sticker sticker-hover relative flex flex-col h-full bg-[var(--pale-sky)]"
+      className="sticker relative flex flex-col h-full bg-[var(--pale-sky)]"
       style={{ ["--tilt" as string]: `${tilt}deg` }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -59,10 +59,10 @@ export function ProjectCard({ project, index, tilt }: { project: Project; index:
 
       <div className="flex flex-col gap-3 p-5 pt-4 flex-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="m-0 font-['Bebas_Neue'] tracking-[0.04em] leading-none text-[var(--yale-blue)] text-[2.4rem]">
+          <h3 className="m-0 sn-pro font-bold tracking-[0.04em] leading-none text-[var(--yale-blue)] text-[2.4rem]">
             {title}
           </h3>
-          <span className="shrink-0 rounded-full border-2 border-[var(--yale-blue)] px-2.5 py-0.5 font-['Bebas_Neue'] tracking-[0.12em] text-sm text-[var(--yale-blue)]">
+          <span className="shrink-0 rounded-full border-2 border-[var(--yale-blue)] px-2.5 py-0.5 sn-pro font-bold tracking-[0.1em] text-sm text-[var(--yale-blue)]">
             {project.year}
           </span>
         </div>
@@ -73,7 +73,7 @@ export function ProjectCard({ project, index, tilt }: { project: Project; index:
           {project.tags.slice(0, 4).map((tag) => (
             <li
               key={tag}
-              className="font-['Bebas_Neue'] tracking-[0.12em] text-[0.8rem] px-2.5 py-0.5 rounded-full bg-[var(--frozen-water)] border-2 border-[rgba(var(--yale-blue-rgb),0.35)] text-[var(--yale-blue)]"
+              className="sn-pro font-bold tracking-[0.1em] text-[0.8rem] px-2.5 py-0.5 rounded-full bg-[var(--frozen-water)] border-2 border-[rgba(var(--yale-blue-rgb),0.35)] text-[var(--yale-blue)] uppercase"
             >
               {tag}
             </li>

@@ -19,9 +19,9 @@ export const FAQ: FaqItem[] = [
       "It depends on the pages and features you need, so I give a fixed-price quote after a free discovery call — no hourly surprises. A simple business website costs far less than a custom app or SaaS platform, and you only pay for what you actually need.",
   },
   {
-    question: "How long does it take to build a website or mobile app?",
+    question: "How long does it take to build a website or custom software?",
     answer:
-      "Most business websites go live in one to three weeks. Mobile apps and SaaS MVPs usually take four to twelve weeks, depending on features. You get a clear timeline before we start and a progress update every week.",
+      "Most business websites go live in one to three weeks. Custom software like booking systems or dashboards usually takes four to twelve weeks, depending on features. You get a clear timeline before we start and a progress update every week.",
   },
   {
     question: "What are GEO and AEO, and how are they different from SEO?",
@@ -29,18 +29,13 @@ export const FAQ: FaqItem[] = [
       "SEO helps your website rank on Google. AEO (Answer Engine Optimization) shapes your content so it's chosen as the direct answer in featured snippets and voice search. GEO (Generative Engine Optimization) helps AI assistants like ChatGPT, Gemini and Perplexity recommend and cite your business. I build all three in.",
   },
   {
-    question: "Can you build mobile apps for both Android and iOS?",
-    answer:
-      "Yes. I build cross-platform apps that run on Android and iOS from a single codebase, with features like bookings, payments, push notifications and an admin panel — so you launch on both stores without paying for two separate apps.",
-  },
-  {
     question: "Do you work with clients outside Indore?",
     answer:
       "Yes. I'm based in Indore and happy to meet local clients in person, and I work remotely with businesses across India and abroad. Everything — calls, updates and handover — works just as smoothly online.",
   },
   {
-    question: "Can you add AI automation or blockchain features to my business?",
+    question: "Can you add AI or custom software to my business?",
     answer:
-      "Yes. I build applied-AI features like chatbots, AI agents and workflow automation that save your team hours, and Web3 features like wallet logins and on-chain payments — for example ChatZapp, a Solana-powered AI chat platform in my portfolio.",
+      "Yes. I build AI tools like chatbots and automated workflows that save your team hours every week, plus custom business software like booking systems, customer portals and dashboards that replace spreadsheets with software that actually works.",
   },
 ];

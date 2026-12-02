@@ -2,7 +2,7 @@ import type { Service } from "@/data/services";
 
 export function ServiceCard({ service, tilt }: { service: Service; tilt: number }) {
   return (
-    <article className="sticker sticker-hover p-5 h-full" style={{ ["--tilt" as string]: `${tilt}deg` }}>
+    <article className="sticker p-5 h-full" style={{ ["--tilt" as string]: `${tilt}deg` }}>
       <div className="flex items-center gap-3 mb-2">
         <span className="grid place-items-center w-11 h-11 shrink-0 rounded-full bg-[var(--frozen-water)] border-2 border-[var(--yale-blue)] text-xl">
           {service.icon}

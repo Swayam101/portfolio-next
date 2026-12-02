@@ -62,7 +62,7 @@ export default async function BlogIndexPage() {
         <div className="flex items-center gap-3 mb-4">
           <span className="block w-6 h-px bg-[var(--teal-light)] shrink-0" />
           <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[var(--teal-light)]">
-            Writing
+            Blog
           </span>
         </div>
 
@@ -119,7 +119,7 @@ export default async function BlogIndexPage() {
 
       <footer className="bg-[var(--mist)] border-t border-[var(--rule)] px-5 sm:px-8 lg:px-[60px] py-4 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--slate-muted)]">
         <div className="max-w-[740px] mx-auto flex flex-col sm:flex-row sm:justify-between gap-1">
-          <span>{SITE.authorName} &nbsp;·&nbsp; Writing on Tech</span>
+          <span>{SITE.authorName} &nbsp;·&nbsp; Blog</span>
           <Link
             href="/"
             className="text-[var(--teal)] no-underline hover:underline transition-colors"

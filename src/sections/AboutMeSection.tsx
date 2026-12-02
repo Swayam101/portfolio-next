@@ -36,7 +36,7 @@ const GRADIENT_END = `
   ) 50% / 80px 100%
 `;
 
-const CARD_TILTS = [-2, 1.5, 1, -1.5, 1.2, -1];
+const CARD_TILTS = [-1, 1, -1, 1, -1, 1];
 
 export function AboutMeSection() {
   const topGradientRef = useRef<HTMLDivElement>(null);
@@ -89,11 +89,6 @@ export function AboutMeSection() {
       <div aria-hidden className="hidden md:block absolute left-[3%] top-40 w-40 lg:w-52 anim-bob pointer-events-none" style={{ ["--tilt" as string]: "-8deg" }}>
         <Image src="/astronaut.webp" alt="" width={260} height={260} className="w-full h-auto drop-shadow-lg" />
       </div>
-      <div aria-hidden className="absolute right-[3%] top-24 w-24 md:w-36 anim-bob pointer-events-none" style={{ ["--tilt" as string]: "10deg", animationDelay: "-2s" }}>
-        <Image src="/satellite.webp" alt="" width={200} height={200} className="w-full h-auto drop-shadow-md" />
-      </div>
-      <span aria-hidden className="absolute top-32 left-1/3 text-[var(--pacific-blue)] text-2xl select-none">✦</span>
-      <span aria-hidden className="absolute bottom-24 right-1/4 text-[var(--pacific-blue)] text-xl select-none">✦</span>
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-24 md:pb-32">
         <SectionTitle eyebrow="01 · About me" lead="Helping businesses" highlight="go online" align="center" />
@@ -106,7 +101,7 @@ export function AboutMeSection() {
             </div>
             <div data-pop className="relative max-w-[340px]">
               <div className="sticker px-5 py-4 bg-white" style={{ ["--tilt" as string]: "2deg" }}>
-                <p className="m-0 font-['Bebas_Neue'] tracking-[0.2em] text-sm text-[var(--fresh-sky)]">Current obsession</p>
+                <p className="m-0 sn-pro font-bold tracking-[0.16em] text-sm text-[var(--fresh-sky)] uppercase">Current obsession</p>
                 <p className="m-0 text-xl font-bold text-[var(--yale-blue)] leading-snug">
                   Software that works while I&apos;m asleep. 😴
                 </p>
@@ -119,13 +114,12 @@ export function AboutMeSection() {
           {/* Statement, stats, skills */}
           <div ref={contentColRef} className="flex flex-col gap-8">
             <p data-pop className="m-0 font-bold text-[var(--yale-blue)] leading-[1.1]" style={{ fontSize: "clamp(1.9rem, 4vw, 2.9rem)" }}>
-              Your <span className="text-[var(--fresh-sky)]">website, app &amp; search presence</span> — built by one
-              developer in {SITE.location.city}.
+              I build <span className="text-[var(--fresh-sky)]">websites that get you customers</span> — from {SITE.location.city}.
             </p>
             <p data-pop className="m-0 sn-pro text-lg leading-relaxed text-[rgba(var(--yale-blue-rgb),0.8)] max-w-xl">
-              I&apos;m a freelance website &amp; mobile app developer in Indore. I get businesses online with fast websites
-              and Android &amp; iOS apps, then make sure customers find them on Google, Maps and AI assistants with SEO,
-              GEO &amp; AEO. Ready for more? I also build SaaS products, blockchain features and applied-AI automation.
+              I&apos;m a freelance web developer helping businesses in Indore get online. I build fast websites, make sure
+              people find you on Google, and build software that runs your business — booking systems, online stores,
+              or AI tools that save you hours every week.
             </p>
 
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -133,10 +127,10 @@ export function AboutMeSection() {
                 <div key={stat.label} data-pop>
                 <div
                   className="sticker text-center px-2 py-4 bg-[var(--frozen-water)]"
-                  style={{ ["--tilt" as string]: `${[-2, 1.5, -1][i]}deg`, boxShadow: "4px 4px 0 var(--yale-blue)" }}
+                  style={{ ["--tilt" as string]: `${[-1, 1, -1][i]}deg`, boxShadow: "4px 4px 0 var(--yale-blue)" }}
                 >
                   <p className="m-0 text-3xl sm:text-4xl font-bold text-[var(--yale-blue)] leading-none">{stat.value}</p>
-                  <p className="m-0 mt-1 font-['Bebas_Neue'] tracking-[0.14em] text-xs sm:text-sm text-[var(--fresh-sky)]">
+                  <p className="m-0 mt-1 sn-pro font-bold tracking-[0.12em] text-xs sm:text-sm text-[var(--fresh-sky)] uppercase">
                     {stat.label}
                   </p>
                 </div>
@@ -144,7 +138,7 @@ export function AboutMeSection() {
               ))}
             </div>
 
-            <h3 data-pop className="m-0 mt-2 font-['Bebas_Neue'] tracking-[0.2em] text-lg text-[var(--fresh-sky)]">
+            <h3 data-pop className="m-0 mt-2 sn-pro font-bold tracking-[0.16em] text-lg text-[var(--fresh-sky)] uppercase">
               What I do
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

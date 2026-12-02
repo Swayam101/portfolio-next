@@ -216,13 +216,13 @@ export function FloatingNav() {
                   </a>
                 </li>
               ))}
-              {/* Writing — real page link */}
+              {/* Blog — real page link */}
               <li>
                 <Link
                   href="/blog"
                   className="sidebar-nav-link flex items-baseline gap-4 no-underline group"
                   onClick={() => {
-                    trackNavClick("Writing", "floating_nav", "/blog");
+                    trackNavClick("Blog", "floating_nav", "/blog");
                     setOpen(false);
                   }}
                 >
@@ -233,7 +233,7 @@ export function FloatingNav() {
                     {String(NAV_LINKS.length + 1).padStart(2, "0")}
                   </span>
                   <span className="text-2xl font-light text-[var(--yale-blue)] group-hover:text-[var(--pacific-blue)] transition-colors duration-300">
-                    Writing
+                    Blog
                   </span>
                 </Link>
               </li>
