@@ -19,7 +19,7 @@ export const SOCIAL = {
   linkedin: "https://www.linkedin.com/in/swayam-prajapat",
   x: "https://x.com/SPrajapat16530",
   telegram: "https://t.me/Sammy101X",
-  whatsapp: "https://wa.me/919630033011", // Add your WhatsApp number here
+  whatsapp: "https://wa.me/919685558955",
 } as const;
 
 export const SOCIAL_LINKS = [
